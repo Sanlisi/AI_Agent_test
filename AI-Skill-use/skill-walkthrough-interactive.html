@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交互式演练 · AI 全流程开发 Skill 实操</title>
+<style>
+  :root{
+    --bg:#ffffff;--fg:#16181d;--muted:#6b7280;--line:#e5e7eb;--soft:#f7f8fa;
+    --code:#f6f8fa;--accent:#185FA5;--accent-soft:#E6F1FB;
+    --ok:#0F6E56;--ok-soft:#E1F5EE;--warn:#854F0B;--warn-soft:#FAEEDA;
+    --red:#A32D2D;--red-soft:#FCEBEB;--purple:#534AB7;--purple-soft:#EEEDFE;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-size:15px;line-height:1.7;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .top{max-width:1180px;margin:0 auto;padding:36px 24px 0}
+  h1{font-size:25px;font-weight:600;margin:0 0 8px}
+  .lede{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .vbox{background:var(--accent-soft);border:1px solid #B5D4F4;border-radius:10px;padding:14px 18px;margin:0 0 22px;font-size:14px}
+  .vbox b{font-weight:600}
+  .vbox a{color:var(--accent)}
+  .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:0}
+  .bar i{display:block;height:100%;width:11%;background:var(--accent);transition:width .25s}
+  .shell{display:grid;grid-template-columns:248px 1fr;gap:0;max-width:1180px;margin:0 auto;
+    border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;overflow:hidden}
+  nav{background:var(--soft);border-right:1px solid var(--line);padding:14px 0}
+  nav button{display:block;width:100%;text-align:left;background:none;border:none;cursor:pointer;
+    padding:10px 18px;font-size:13.5px;color:var(--muted);font-family:inherit;line-height:1.45;
+    border-left:3px solid transparent}
+  nav button:hover{background:#eef1f5;color:var(--fg)}
+  nav button.on{background:#fff;color:var(--accent);font-weight:600;border-left-color:var(--accent)}
+  nav button .n{display:inline-block;width:20px;color:#9aa1ab;font-variant-numeric:tabular-nums}
+  nav button.on .n{color:var(--accent)}
+  nav .grp{padding:14px 18px 6px;font-size:11.5px;color:#9aa1ab;letter-spacing:.06em;text-transform:uppercase}
+  main{padding:30px 36px 40px;min-height:560px}
+  .step{display:none} .step.on{display:block}
+  .step h2{font-size:20px;font-weight:600;margin:0 0 6px}
+  .stage{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);
+    color:var(--accent);border:1px solid #B5D4F4;margin-bottom:14px}
+  h3{font-size:15px;font-weight:600;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  h3:first-of-type{margin-top:18px}
+  .why{background:var(--soft);border-left:3px solid var(--purple);border-radius:0 8px 8px 0;
+    padding:12px 16px;margin:14px 0;font-size:14px}
+  .why b{color:var(--purple)}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:13px 15px;
+    overflow-x:auto;font-size:12.5px;line-height:1.65;margin:10px 0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .bub{border-radius:10px;padding:12px 15px;margin:10px 0;font-size:14px;white-space:pre-wrap}
+  .bub .who{font-size:11.5px;font-weight:600;letter-spacing:.04em;margin-bottom:6px;display:block}
+  .you{background:var(--ok-soft);border:1px solid #9FE1CB}
+  .you .who{color:var(--ok)}
+  .ai{background:var(--soft);border:1px solid var(--line)}
+  .ai .who{color:var(--muted)}
+  .file{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:6px;
+    padding:4px 10px;font-size:12.5px;font-family:ui-monospace,Menlo,Consolas,monospace;margin:4px 6px 4px 0}
+  .file::before{content:"▪ ";color:var(--accent)}
+  .gate{background:var(--warn-soft);border:1px solid #FAC775;border-radius:8px;padding:12px 16px;
+    font-size:13.5px;margin:14px 0}
+  .gate b{color:var(--warn)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-size:12.5px;font-weight:600}
+  .bad{color:var(--red)} .good{color:var(--ok)}
+  .pager{display:flex;justify-content:space-between;align-items:center;margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}
+  .pager button{font-family:inherit;font-size:14px;padding:9px 20px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--fg)}
+  .pager button:hover:not(:disabled){background:var(--soft)}
+  .pager button:disabled{opacity:.35;cursor:default}
+  .pager .pos{color:var(--muted);font-size:13px}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--code);
+    border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  .tip{font-size:13px;color:var(--muted);margin:8px 0}
+  @media(max-width:860px){.shell{grid-template-columns:1fr}nav{border-right:none;border-bottom:1px solid var(--line);
+    display:flex;overflow-x:auto;padding:0}nav button{white-space:nowrap;border-left:none;border-bottom:3px solid transparent}
+    nav button.on{border-left:none;border-bottom-color:var(--accent)}nav .grp{display:none}main{padding:22px 18px 30px}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>交互式演练：一次真实的 AI 全流程开发</h1>
+  <p class="lede">案例项目 <code>weekly-digest</code>（周报聚合 CLI）。点左侧任一步骤，看你在那一步<strong>具体敲什么、AI 实际回什么、落下什么文件</strong>。</p>
+
+  <div class="vbox">
+    <b>先看视频（一手来源）：</b>Matt Pocock 本人的完整工作坊 ——
+    <a href="https://www.youtube.com/watch?v=-QFHIoCo-Ko" target="_blank" rel="noopener">[FULL WORKSHOP] AI Coding For Real Engineers</a>
+    （AI Engineer 频道，约 1 小时，含 Smart Zone / grill-me / 曳尾石切片 / AFK 委派的完整讲解）。<br>
+    <b>官方文档页：</b><a href="https://aihero.dev/skills-grill-me" target="_blank" rel="noopener">aihero.dev/skills-grill-me</a> —— 内容与仓库内 <code>docs/productivity/grill-me.md</code> 一致。<br>
+    <span style="color:var(--muted);font-size:13px">说明：这个 YouTube 链接来自第三方文章的引用（未由我直接打开验证）；Spec Kit 与 Superpowers 的 README 里也各自标注了官方 Video Overview，可从各仓库首页进入。</span>
+  </div>
+
+  <div class="bar"><i id="bar"></i></div>
+</div>
+
+<div class="shell">
+  <nav id="nav">
+    <div class="grp">准备</div>
+    <button data-i="0" class="on"><span class="n">0</span>装好并初始化</button>
+    <div class="grp">对齐 · 规划</div>
+    <button data-i="1"><span class="n">1</span>拷问：把想法逼成决策</button>
+    <button data-i="2"><span class="n">2</span>出规格 spec</button>
+    <button data-i="3"><span class="n">3</span>拆票 tickets</button>
+    <div class="grp">施工 · 质量</div>
+    <button data-i="4"><span class="n">4</span>TDD 红绿重构</button>
+    <button data-i="5"><span class="n">5</span>并行推进</button>
+    <button data-i="6"><span class="n">6</span>双轴审查</button>
+    <button data-i="7"><span class="n">7</span>完成前验证</button>
+    <div class="grp">收尾</div>
+    <button data-i="8"><span class="n">8</span>架构复盘与交接</button>
+  </nav>
+
+  <main>
+
+    <!-- ============ STEP 0 ============ -->
+    <section class="step on" data-s="0">
+      <span class="stage">准备阶段 · 5 分钟</span>
+      <h2>装好，并让 skill 认识你的项目</h2>
+
+      <h3>① 一次性安装</h3>
+      <pre>npx skills@latest add mattpocock/skills</pre>
+      <p class="tip">安装器会让你勾选要哪些 skill，<strong>务必把 <code>setup-matt-pocock-skills</code> 勾上</strong>。装完把 <code>.claude/skills/</code> 提交进仓库，团队共享。</p>
+
+      <h3>② 每个仓库跑一次初始化</h3>
+      <div class="bub you"><span class="who">你输入</span>/setup-matt-pocock-skills</div>
+      <div class="bub ai"><span class="who">AI 会问</span>1. 任务发到哪个 issue tracker？GitHub / Linear / 本地 Markdown 文件
+2. 你 triage 时会打哪些标签？（/triage 会用到）
+3. 领域文档（CONTEXT.md、ADR）放哪个目录？</div>
+      <div class="bub you"><span class="who">你输入</span>本地 Markdown 文件就行，文档放 docs/</div>
+
+      <h3>③ 写项目宪法</h3>
+      <p class="tip">这一步不是 skill，但它是所有 skill 的地基。放项目根的 <code>CLAUDE.md</code>：</p>
+      <pre>## 技术栈（不可擅自更改）
+- Node 22 + TypeScript strict + ESM
+- 测试：Vitest，不允许引入 Jest
+- 配置校验：zod，不允许手搓 if
+
+## 硬性规则
+- token 一律从 process.env 读，禁止写入文件或日志
+- 所有网络调用必须有超时 + 重试 + 降级
+- 渲染层必须是纯函数：同样输入 → 同样输出
+- 每个 PR 必须跑通：npm run typecheck &amp;&amp; npm test &amp;&amp; npm run build</pre>
+
+      <div class="why"><b>为什么先做这个？</b>后面每个 skill 都会读它。<code>CLAUDE.md</code> 里写过的约束，你就不用在每次对话里重复；skill 生成的代码也会自动贴合这些约定。这是整个流程里投入产出比最高的一步。</div>
+    </section>
+
+    <!-- ============ STEP 1 ============ -->
+    <section class="step" data-s="1">
+      <span class="stage">阶段 1 · 对齐（15–50 分钟）</span>
+      <h2>拷问：把模糊想法逼成一串明确决策</h2>
+
+      <div class="bub you"><span class="who">你输入（就这一句，不用组织需求）</span>/grill-me
+我想做一个工具，把团队几个 Git 仓库的提交汇总成周报。</div>
+
+      <p class="tip">注意：<strong>不用先想清楚</strong>。模糊不是等待的理由，模糊正是这场会话要吃掉的东西。</p>
+
+      <div class="bub ai"><span class="who">AI 先做规划（不是立刻提问）</span>我在你的描述里看到 4 个顶层决策分支：
+  ① 时间窗口与边界定义  ② 数据来源范围  ③ 输出形态  ④ 失败与降级策略
+
+从 ① 开始，因为它决定了后面所有分支的答案。
+（能从仓库里查到的事实我自己查，不占用你的时间 —— 已读过一个类似的
+ CI 脚本，确认你们用 conventional commits。）</div>
+
+      <div class="bub ai"><span class="who">然后一次只问一个</span>【Q1 · 时间窗口】用自然周（周一–周日），还是滚动 7 天？
+
+我的建议：自然周。理由：周报是团队协作产物，大家对的是同一个"第 38 周"；
+滚动 7 天会让相邻两周内容重叠，审阅时容易困惑。
+
+→ 你的选择？</div>
+      <div class="bub you"><span class="who">你输入</span>自然周，但按 Asia/Shanghai 切分——我们有海外同事。</div>
+      <div class="bub ai"><span class="who">AI</span>记下：自然周 + Asia/Shanghai 时区边界（含时区是个真实的复杂度，
+我会在 spec 里写成显式需求，而不是隐含假设）。
+
+【Q2 · 归类维度】按仓库、按人、还是按模块（路径前缀）归类？
+我的建议：仓库 + 模块两级，不做按人。理由：周报是给"这周系统发生了什么"看
+的，按人容易变成绩效感，且一个人跨多个模块时信息会碎掉。
+
+→ 同意吗？</div>
+      <p class="tip">回答可以是极短的 —— <code>同意</code> / <code>不同意，改成…</code> / <code>我不知道</code>。每个问题都带推荐答案，你把"创造"变成了"判断"。</p>
+
+      <h3>遇到谈不出来的问题，它会停下来</h3>
+      <div class="bub ai"><span class="who">AI 主动中止追问</span>【Q7】HTML 看板长什么样？
+
+这个问题属于"没东西看就答不出来"的类型 —— 继续谈只会让会话膨胀。
+建议：先跑 /prototype 出一个一次性 HTML 草稿，你看完我们再回来用一句话定它。
+跳过此问，继续 Q8。</div>
+
+      <div class="why"><b>为什么禁止批量提问？</b>一次抛 15 个问题你会挑容易的答、忽略难的，结果恰是最关键的假设被跳过。<b>为什么必须先给推荐答案？</b>把决策成本从"从零构造"降为"判断对错"——这才是 46 个问题能在 40 分钟内走完的原因。</div>
+
+      <h3>什么时候结束</h3>
+      <p class="tip">所有分支走完、没有任何"看情况"残留时结束。它会输出一段决策总结。</p>
+      <table>
+        <thead><tr><th>信号</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td>只问了 3–4 个问题就结束</td><td>你的需求已经写得很细了，不需要 grill</td></tr>
+          <tr><td>问到 50+ 个还没完</td><td><span class="bad">范围太大</span>——先让 AI 把工作切成几块，再逐块 grill</td></tr>
+          <tr><td>你全程都在说"同意"</td><td><span class="bad">会话白开了</span>——一个你没反驳过任何一句的会话，是你本来就不需要的会话</td></tr>
+        </tbody>
+      </table>
+
+      <h3>两种模式选哪个</h3>
+      <table>
+        <thead><tr><th style="width:180px">命令</th><th>状态</th><th>落什么文件</th><th>什么时候用</th></tr></thead>
+        <tbody>
+          <tr><td><code>/grill-me</code></td><td>无状态</td><td>不落任何文件</td><td>脑子里刚冒出的想法，不需要仓库，主题不一定是代码</td></tr>
+          <tr><td><code>/grill-with-docs</code></td><td>有状态</td><td><code>CONTEXT.md</code> + <code>docs/adr/*.md</code></td><td>已有代码库和领域模型，需要把结论固化下来给下次会话用</td></tr>
+          <tr><td><code>/wayfinder</code></td><td>跨会话</td><td>issue tracker 上的地图</td><td>一次会话装不下的超大工程</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ============ STEP 2 ============ -->
+    <section class="step" data-s="2">
+      <span class="stage">阶段 2 · 规格</span>
+      <h2>把对话变成一份能验收的规格</h2>
+
+      <p class="tip"><strong>关键：不要新开会话。</strong>拷问刚建立起来的上下文就是这份规格的原料。</p>
+
+      <div class="bub you"><span class="who">你输入</span>/to-spec</div>
+      <div class="bub ai"><span class="who">AI</span>我不会再追问了 —— 只把刚才谈定的东西综合成规格。
+（注意与 /grill-me 的分工：一个是问，一个是收。）</div>
+
+      <h3>产出：spec.md</h3>
+      <pre>## 问题陈述
+团队 5 个仓库的进展分散在各处，每周要手工拼周报，耗时且口径不一。
+
+## 用户故事
+As a 团队负责人, I want 一份自动汇总的周报, so that 我能快速知道这周系统发生了什么。
+
+## 实施决策
+- 时间窗口：自然周（Asia/Shanghai 边界），非滚动 7 天
+- 归类：仓库 + 模块（路径前缀）两级，不按人
+- 输出：Markdown（人读）+ 静态 HTML（挂墙）两种渲染
+- 不引入模板引擎，HTML 用模板字符串
+
+## 测试决策
+- 只测公共边界：parseGitLog / groupCommits / renderMarkdown 三个纯函数
+- 网络层（fetchGithub）用注入的 fake client 测降级路径
+- 不测内部实现细节
+
+## Out of Scope
+不做登录、不做定时调度、不做数据持久化、不做按人统计
+
+## 成功标准（每条都要能被命令验证）
+- SC-001: 同一输入两次运行，Markdown 字节级一致
+- SC-002: 任一仓库不可达时，其余正常汇总，顶部显示降级警告
+- SC-003: 同一 PR 的多个 commit 只出现一条
+- SC-004: 500 条 commit 处理耗时 &lt; 5s
+- SC-005: 输出不含 token、邮箱明文</pre>
+
+      <div class="why"><b>为什么成功标准必须"可命令验证"？</b>因为这样它才能在最后一步变成真正跑的命令。<code>SC-002: 其余仓库正常汇总</code> 这样的表述没法验收，所以它被改写成「断开一个仓库 → 其余仍产出 + 顶部出现警告文案」。规格写得越能被执行，最后的验证就越不需要人判断。</div>
+
+      <div class="gate"><b>门禁：</b>如果 <code>Out of Scope</code> 是空的，说明你没在拷问阶段守住边界，回去补。一个没有"不做什么"的规格，等于没有规格。</div>
+    </section>
+
+    <!-- ============ STEP 3 ============ -->
+    <section class="step" data-s="3">
+      <span class="stage">阶段 3 · 拆票</span>
+      <h2>拆成能独立验证的垂直切片</h2>
+
+      <div class="bub you"><span class="who">你输入</span>/to-tickets</div>
+      <div class="bub ai"><span class="who">AI 先给你看拆分方案（不直接发布）</span>我从 spec 的用户故事切出 6 张票。请重点确认三件事：
+  · 每张是不是太大或太小
+  · 依赖顺序对不对
+  · 哪几张该合并
+
+T1  输入一个仓库名，跑出该仓过去 7 天的 commit 列表   阻塞：无
+T2  非法 repos.yaml 给出明确报错                    阻塞：无
+T3  五仓聚合 + 单仓失败降级                         阻塞：T1, T2
+T4  PR 去重与模块归类                               阻塞：T3
+T5  Markdown 渲染（确定性输出）                     阻塞：T4
+T6  HTML 看板渲染                                   阻塞：T4
+
+确认后我再发布；发布时会先发被依赖的票，好让后面在 Blocked by 里引用真实票号。</div>
+      <div class="bub you"><span class="who">你输入</span>确认。另外 T5/T6 没依赖关系，标注一下可以并行。</div>
+
+      <h3>为什么是垂直切片，不是水平切片</h3>
+      <table>
+        <thead><tr><th style="width:50%">水平切片（AI 的默认本能，也是错的）</th><th>垂直切片（正确）</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>① 先把数据层全建完<br>② 再写接口层<br>③ 再做页面<br>④ 最后补测试<br><br><span class="bad">四张票都"完成"了，但用户什么都用不了。</span>字段错配、参数缺失这些真问题被推迟到最后才暴露。</td>
+            <td>① 打通一条最窄的可用路径：<br>&nbsp;&nbsp;&nbsp;输入一个仓库名 → 看到该仓的 7 天提交<br>② 扩展到五仓 + 降级<br>③ 加去重与归类<br>④ 加两种渲染<br><br><span class="good">每张票做完，都能真实演示一次。</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="tip">注意 T1 只处理<strong>一个</strong>仓库 —— 这是刻意的曳尾石（tracer bullet）：先用最薄的一条端到端路径验证整体架构可行，再扩宽。AI 的本能是先把通用框架搭好，而这恰恰把集成风险推到了最后。</p>
+
+      <div class="gate"><b>门禁：</b>发布前自己检查一遍 —— 有没有哪张票做完之后「什么都演示不了」？有的话，它多半是水平切片，要求重拆。</div>
+    </section>
+
+    <!-- ============ STEP 4 ============ -->
+    <section class="step" data-s="4">
+      <span class="stage">阶段 4 · 施工</span>
+      <h2>TDD：先写一个必然失败的测试</h2>
+
+      <div class="bub you"><span class="who">你输入</span>/implement
+实现 T1，在 parseGitLog 这个 seam 上走 TDD。</div>
+
+      <div class="bub ai"><span class="who">AI · RED</span>先写测试，它现在必须是红的。
+
+tests/fetch/gitlog.test.ts
+  it('解析 git log 输出并脱敏作者邮箱', () =&gt; {
+    const out = parseGitLog(FIXTURE)
+    expect(out).toHaveLength(3)
+    expect(out[0].author).toBe('zhangsan@***')
+    expect(out[0].subject).toBe('feat: 支持增量拉取')
+  })
+
+→ npm test … <span style="color:var(--red)">FAIL（Cannot find module 'src/fetch/gitlog'）✅ 这是对的</span></div>
+
+      <div class="bub ai"><span class="who">AI · GREEN</span>写最少代码让它变绿。不做未来才需要的事。</div>
+
+      <div class="bub ai"><span class="who">AI · 提交前</span>→ npm test … <span style="color:var(--ok)">PASS (12 passed)</span>
+→ git commit -m "feat(fetch): 解析 git log 输出并脱敏作者邮箱"</div>
+
+      <div class="why"><b>为什么"先写一个必然失败的测试"这么重要？</b>因为 AI 的本能是写"看起来对"的代码。它真的跑过一次、真的看到红，才有反馈信号。有团队做过对照测量，强制 TDD 后测试覆盖率上升，更关键的是<strong>返工减少</strong>——因为错误在测试阶段就暴露，而不是在集成时。</div>
+
+      <h3>三条容易违反的纪律</h3>
+      <table>
+        <thead><tr><th style="width:200px">纪律</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><strong>只在预定的 seam 处测</strong></td><td>测公共边界（<code>parseGitLog</code> 的输入输出），不测内部实现。这样你重构内部时测试不会变红。</td></tr>
+          <tr><td><strong>重构放在审查阶段</strong></td><td>测试变绿之后不要顺手改结构 —— 那是另一个关注点，归 /code-review 管。</td></tr>
+          <tr><td><strong>一次一个垂直切片</strong></td><td><span class="bad">反模式：</span>先把所有测试写完，再写所有实现（水平切片）。</td></tr>
+        </tbody>
+      </table>
+
+      <div class="gate"><b>另外两个被明令禁止的反模式：</b><br>
+      · <strong>实现耦合测试</strong> —— mock 内部协作者，导致重构必挂<br>
+      · <strong>同义反复测试</strong> —— <code>expect(add(1,2)).toBe(3)</code>，它只验证了你把数字抄对了</div>
+    </section>
+
+    <!-- ============ STEP 5 ============ -->
+    <section class="step" data-s="5">
+      <span class="stage">阶段 5 · 并行</span>
+      <h2>依赖边解开之后，同时推进</h2>
+
+      <p class="tip">T4 完成后，T5（Markdown）和 T6（HTML）的阻塞边同时解开，可以并行。</p>
+
+      <div class="bub you"><span class="who">你输入</span>T4 已完成。T5 和 T6 没有相互依赖，并行推进，各自开新上下文。</div>
+
+      <h3>两种并行的实现方式</h3>
+      <table>
+        <thead><tr><th style="width:210px">方式</th><th>怎么做</th><th>适合</th></tr></thead>
+        <tbody>
+          <tr><td><strong>用票的阻塞边</strong><br><span class="tip">Matt 体系</span></td><td>票发布到 tracker 后，Blocked by 变成真实链接。被阻塞的票完成后，下一张自动变成"可领取"。多个 agent 各领一张未阻塞的票。</td><td>多人多 agent、需要看板可视化</td></tr>
+          <tr><td><strong>用 git worktree</strong><br><span class="tip">Superpowers 体系</span></td><td><code>git worktree add ../wd-html feature/html-board</code>，每个特性独立目录，互不污染。</td><td>单人、需要物理隔离工作区</td></tr>
+        </tbody>
+      </table>
+
+      <div class="gate"><b>并行前必做：</b>先画出依赖图。没理清依赖就并发派 agent，结果是两个 agent 改同一个文件、互相覆盖。上面 T5/T6 能并行，是因为它们只共享 <code>Commit[]</code> 这个已冻结的数据结构。</div>
+
+      <h3>铁律：一张票一个新上下文</h3>
+      <p class="tip">不要连续做多张票而不清上下文。会话越长，模型越容易在细节上失准。Matt 的做法是<strong>直接清空</strong>（而不是压缩摘要），保证每次从一个可预测的基线开始。会话快到容量上限时用 <code>/handoff</code> 把状态写成交接文档带走。</p>
+    </section>
+
+    <!-- ============ STEP 6 ============ -->
+    <section class="step" data-s="6">
+      <span class="stage">阶段 6 · 审查</span>
+      <h2>双轴审查：规范轴和规格轴分开跑</h2>
+
+      <div class="bub you"><span class="who">你输入</span>/code-review</div>
+
+      <div class="bub ai"><span class="who">轴 1 · Standards（独立子代理）</span>对照仓库编码规范 + Fowler 代码异味基线：
+
+  src/render/markdown.ts:47   Long Function —— 同一个函数既做脱敏又做排序
+  src/fetch/github.ts:12      Magic Number —— 重试次数 3 未提取为常量
+  src/render/html.ts:88       Duplicated Code —— 与 markdown.ts 重复的时间格式化
+
+→ 结论：3 处规范问题，无阻断项</div>
+
+      <div class="bub ai"><span class="who">轴 2 · Spec（另一个子代理，上下文不共享）</span>对照原始 spec 与成功标准：
+
+  SC-002  降级警告已实现，但警告文案未包含失败的仓库名
+          → <span style="color:var(--red)">偏差</span>：规范要求"能定位到具体仓库"
+  SC-005  邮箱脱敏只覆盖了 commit author，未覆盖 PR 作者
+          → <span style="color:var(--red)">偏差</span>：spec 要求全链路
+  SC-003  已实现，有测试覆盖
+
+→ 结论：2 处需求偏差</div>
+
+      <div class="why"><b>为什么必须分两个子代理？</b>一个代理同时做两件事时，两个维度会互相稀释 —— 发现"代码写得漂亮"就容易放过需求偏差，发现"需求确实实现了"就容易放过代码异味。<strong>并行子代理让两条轴各自独立得出判断，互不污染。</strong></div>
+
+      <h3>回到 specs 修，而不是回到代码改</h3>
+      <p class="tip">SC-005 的偏差说明"邮箱脱敏"这个需求当时没写清楚覆盖范围。正确做法是<strong>先补 spec 再改代码</strong>，否则下一轮还会漏。这就是为什么规范要先于代码存在。</p>
+
+      <div class="gate"><b>门禁：</b>两轴都有结论之前不提交。审查发现的问题当场修，不要留成"下个 PR 再说"——那正是技术债的生成方式。</div>
+    </section>
+
+    <!-- ============ STEP 7 ============ -->
+    <section class="step" data-s="7">
+      <span class="stage">阶段 7 · 验证</span>
+      <h2>每条成功标准对应一条真跑的命令</h2>
+
+      <p class="tip">这一步不是"再看一眼代码"，而是<strong>拿证据</strong>。没有命令输出的"完成"一律不算完成。</p>
+
+      <pre>npm run typecheck
+  ✓ 0 error
+
+npm test
+  ✓ 42 passed，coverage 91%
+
+npm run build
+  ✓ dist/ 产出
+
+# SC-001 确定性输出 —— 跑两次比对字节
+diff &lt;(node dist/cli.js --since 7d) &lt;(node dist/cli.js --since 7d)
+  ✓ 无差异
+
+# SC-002 降级 —— 故意让一个仓库失败
+GIT_TOKEN="" node dist/cli.js --since 7d
+  ✓ 其余 4 仓正常汇总，顶部出现警告
+
+# SC-004 性能
+time node dist/cli.js --since 7d --repo fixture-500
+  ✓ 1.8s（要求 &lt; 5s）
+
+# SC-005 泄露检查
+grep -riE "ghp_|@[a-z]+\.com" out/
+  ✓ 无匹配</pre>
+
+      <div class="why"><b>这一步为什么比审查还重要？</b>因为审查看的是"代码对不对"，验证看的是"<strong>东西真的能用吗</strong>"。这两件事经常不一致 —— 代码完全符合规范，但 SC-002 的降级路径从来没被真正跑过。把成功标准写成可执行的命令，就等于把验收从"人的判断"变成"机器的判断"，这一步才是整个流程里真正省时间的地方。</div>
+
+      <div class="gate"><b>全绿才允许继续。</b>任一条红，回到对应的票重做。<strong>禁止</strong>在验证未通过时打 tag 或合并。</div>
+    </section>
+
+    <!-- ============ STEP 8 ============ -->
+    <section class="step" data-s="8">
+      <span class="stage">阶段 8 · 收尾</span>
+      <h2>架构复盘、术语固化、上下文交接</h2>
+
+      <h3>① 定期做一次架构勘察</h3>
+      <div class="bub you"><span class="who">你输入</span>/improve-codebase-architecture</div>
+      <div class="bub ai"><span class="who">AI</span>扫描到 3 处可深化模块的机会，已生成 HTML 报告：
+  · fetch/ 层的三个 client 有共同的超时/重试逻辑，可收成一个深模块
+  · render/ 的两种渲染共享了大量筛选逻辑，接口可以更小
+  · config/ 的校验逻辑散落在 3 个文件，可收敛
+→ 报告：docs/architecture-survey.html（点开看，再挑一个深入讨论）</div>
+      <p class="tip">作者建议<strong>每几天跑一次</strong>。它自己也说清楚定位：这是勘察，不是救援 —— 它只会把候选找出来给你，不会替你解开一坨泥球。</p>
+
+      <h3>② 固化术语，让下次会话更短</h3>
+      <div class="bub you"><span class="who">你输入</span>/domain-modeling</div>
+      <p class="tip">它会把这一轮敲定的术语写进 <code>CONTEXT.md</code>。真实效果举个例子：Matt 自己的项目里，一段 15 个词啰嗦描述被压成了一个术语 <code>materialization cascade</code> —— 此后每次 AI 会话，描述从 15 个词变成 2 个词。<strong>共享词汇是效率杠杆，不是文档洁癖。</strong></p>
+      <p class="tip">ADR 的收录标准很严：必须同时满足<strong>不可逆 + 脱离上下文会困惑 + 确实做了取舍</strong>三个条件才写。所以他的 ADR 目录通常不超过 10 个文件。</p>
+
+      <h3>③ 会话快满了就交接</h3>
+      <div class="bub you"><span class="who">你输入</span>/handoff</div>
+      <p class="tip">把当前会话压缩成交接文档，交给下一个 agent 继续。这是它替代"每任务开新窗口"的手动方案。</p>
+
+      <h3>④ 把团队特有的验收流程也变成 skill</h3>
+      <pre>---
+name: weekly-digest-release
+description: weekly-digest 发布前验收流程。当用户说"发版"、"准备发布"、
+  "跑一遍验收"，或准备给 weekly-digest 打 tag 时使用。
+---
+# 发布验收
+## 门禁（全过才允许打 tag）
+1. npm run typecheck &amp;&amp; npm test &amp;&amp; npm run build
+2. bash scripts/verify.sh        # 覆盖 SC-001 ~ SC-005
+3. 确认 docs/design.md 与实现一致
+## 禁止
+- 跳过任一门禁 / 验收未通过时创建 tag / 把 token 写进任何产物</pre>
+      <p class="tip">下次任何人说"发版"，都会走同一套门禁，不会因人而异。这是整个流程的复利所在。</p>
+    </section>
+
+    <div class="pager">
+      <button id="prev">← 上一步</button>
+      <span class="pos" id="pos">1 / 9</span>
+      <button id="next">下一步 →</button>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+  var steps = document.querySelectorAll('.step');
+  var navs = document.querySelectorAll('nav button[data-i]');
+  var bar = document.getElementById('bar');
+  var pos = document.getElementById('pos');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var cur = 0, total = steps.length;
+
+  function go(i){
+    if(i < 0 || i >= total) return;
+    cur = i;
+    steps.forEach(function(s, k){ s.classList.toggle('on', k === i); });
+    navs.forEach(function(b, k){ b.classList.toggle('on', k === i); });
+    bar.style.width = ((i + 1) / total * 100) + '%';
+    pos.textContent = (i + 1) + ' / ' + total;
+    prev.disabled = (i === 0);
+    next.disabled = (i === total - 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  navs.forEach(function(b){
+    b.addEventListener('click', function(){ go(parseInt(b.dataset.i, 10)); });
+  });
+  prev.addEventListener('click', function(){ go(cur - 1); });
+  next.addEventListener('click', function(){ go(cur + 1); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowLeft')  go(cur - 1);
+    if(e.key === 'ArrowRight') go(cur + 1);
+  });
+  go(0);
+})();
+</script>
+</body>
+</html>

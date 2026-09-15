@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 全流程项目开发 · Skill 调研（修订版 v2）</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#16181d; --muted:#6b7280; --line:#e5e7eb;
+    --soft:#f7f8fa; --code:#f6f8fa; --accent:#185FA5; --accent-soft:#E6F1FB;
+    --warn:#854F0B; --warn-soft:#FAEEDA; --ok:#0F6E56; --ok-soft:#E1F5EE;
+    --red:#A32D2D; --red-soft:#FCEBEB;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:940px;margin:0 auto;padding:56px 28px 96px}
+  header{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:36px}
+  h1{font-size:28px;font-weight:600;line-height:1.35;margin:0 0 10px}
+  .sub{color:var(--muted);font-size:14px}
+  h2{font-size:21px;font-weight:600;margin:56px 0 16px;padding-top:8px;border-top:1px solid var(--line)}
+  h3{font-size:17px;font-weight:600;margin:32px 0 10px}
+  h4{font-size:15px;font-weight:600;margin:22px 0 8px}
+  p{margin:10px 0}
+  ul,ol{margin:10px 0;padding-left:22px}
+  li{margin:6px 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    font-size:13px;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;
+    font-size:13px;line-height:1.65}
+  pre code{background:none;border:none;padding:0;font-size:13px}
+  table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:600;font-size:13px}
+  td code{font-size:12px}
+  .box{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:18px 0}
+  .box.tip{background:var(--accent-soft);border-color:#B5D4F4}
+  .box.warn{background:var(--warn-soft);border-color:#FAC775}
+  .box.bad{background:var(--red-soft);border-color:#F7C1C1}
+  .box.ok{background:var(--ok-soft);border-color:#9FE1CB}
+  .box p:first-child{margin-top:0} .box p:last-child{margin-bottom:0}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:var(--muted);margin-right:6px}
+  .tag.must{border-color:#85B7EB;background:var(--accent-soft);color:var(--accent)}
+  .tag.rec{border-color:#9FE1CB;background:var(--ok-soft);color:var(--ok)}
+  .tag.new{border-color:#F09595;background:var(--red-soft);color:var(--red)}
+  .step{border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:22px 0}
+  .step .n{font-size:12px;color:var(--accent);font-weight:600;letter-spacing:.04em}
+  .step h4{margin:2px 0 6px}
+  .kv{font-size:13px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card h4{margin:0 0 6px;font-size:14px}
+  .card p{margin:0;font-size:13px;color:var(--muted)}
+  .chain{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:2;overflow-x:auto}
+  .chain b{color:var(--accent);font-weight:600}
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}.wrap{padding:36px 18px 64px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>AI 全流程项目开发：Skill 调研与落地指南<br><span style="font-size:19px;font-weight:500;color:var(--muted)">修订版 v2 · 含方法论勘误</span></h1>
+  <div class="sub">v1：2026-09-15 · v2 修订：2026-09-15 · 所有 star 数据于 2026-09-15 通过 GitHub API 实时核验</div>
+</header>
+
+<div class="box bad">
+<p><strong>v1 勘误（重要）：</strong>第一版遗漏了 <code>mattpocock/skills</code> —— 该项目 <strong>262,498 star，是全行业第二</strong>，且其 <code>grill-me</code> skill 已安装在读者本机。遗漏原因与修正方法见文末<a href="#method">「调研方法与局限」</a>。本版已补全，并修正了框架对比中被高估/过时的数字。</p>
+</div>
+
+<div class="box tip">
+  <p><strong>一句话结论：</strong>2026 年 AI 开发的胜负手不是"用哪个模型"，而是<strong>把哪几套 skill 编排成你自己的流水线</strong>。但市面上存在两条路线之争，选边比选清单更重要：一条是<strong>接管流程型</strong>（BMAD / GSD / Spec Kit），一条是<strong>小可组合型</strong>（Matt Pocock / Superpowers）。</p>
+</div>
+
+<h2>一、Skill 是什么：三层渐进式披露</h2>
+
+<p>2025 年 10 月 Anthropic 发布 Agent Skills，同年 12 月推为<strong>开放标准</strong>，现在 Claude Code / Cursor / Codex / Gemini CLI / Copilot CLI 都认同一套 <code>SKILL.md</code>。核心设计是<strong>渐进式披露</strong>：</p>
+
+<table>
+  <thead><tr><th style="width:88px">层级</th><th>加载时机</th><th>成本</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td><strong>L1 元数据</strong></td><td>启动时始终加载</td><td>约 100 token / 个</td><td>frontmatter 的 <code>name</code> + <code>description</code>，只告诉 Agent 何时该用它</td></tr>
+    <tr><td><strong>L2 指令</strong></td><td>命中才加载</td><td>&lt; 5k token</td><td><code>SKILL.md</code> 正文：工作流、检查清单、硬性约束</td></tr>
+    <tr><td><strong>L3 资源</strong></td><td>引用才加载</td><td>未读取 = 0</td><td>参考文档、模板、脚本。脚本只把<strong>输出</strong>回传，代码不进窗口</td></tr>
+  </tbody>
+</table>
+
+<h3>四种扩展方式的分工（选错工具是最大浪费）</h3>
+<table>
+  <thead><tr><th style="width:90px">手段</th><th>解决什么</th><th>典型例子</th><th>什么时候别用</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Skill</strong></td><td>可复用的<strong>流程与标准</strong></td><td>TDD 红绿重构、双轴代码审查、发布流程</td><td>需要外部实时数据时（用 MCP）</td></tr>
+    <tr><td><strong>MCP</strong></td><td>连接<strong>外部系统和数据</strong></td><td>GitHub、Linear、数据库、Figma</td><td>只想约束行为时（用 Skill）</td></tr>
+    <tr><td><strong>Subagent</strong></td><td><strong>上下文隔离</strong>与并行</td><td>双轴审查并行跑、研究票后台跑</td><td>简单单文件改动（反而更慢）</td></tr>
+    <tr><td><strong>CLAUDE.md / AGENTS.md</strong></td><td><strong>项目级</strong>常量约定</td><td>技术栈、命名规范、验收命令</td><td>写第二遍同一条指令时（该抽成 Skill）</td></tr>
+  </tbody>
+</table>
+
+<div class="box"><p><strong>判据：</strong>当你在 <code>CLAUDE.md</code> 里写了<strong>第二遍</strong>同一条流程指令，它就该被抽成一个 Skill。</p></div>
+
+<h2>二、两条路线之争：先选边，再选清单</h2>
+
+<p>这是 v1 最该讲而没讲清楚的事。市面上所有工具可以归成两派，<strong>它们的哲学是对立的</strong>：</p>
+
+<table>
+  <thead><tr><th style="width:150px">阵营</th><th>主张</th><th>代表</th><th>代价</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>接管流程型</strong><br><span class="kv">owns the process</span></td>
+      <td>给你一套完整门禁和阶段，标准化程度高，团队不用自己想流程</td>
+      <td>BMAD、GSD、Spec Kit</td>
+      <td>让渡控制权；<strong>流程本身出 bug 时极难排查</strong>；Token/金钱成本高</td>
+    </tr>
+    <tr>
+      <td><strong>小可组合型</strong><br><span class="kv">composable discipline</span></td>
+      <td>小、易改造、可组合、模型无关；保留你的控制权和工程判断</td>
+      <td><strong>mattpocock/skills</strong>、Superpowers、OpenSpec</td>
+      <td>要求你自己有工程品味；没有"跟着走就行"的护栏</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Matt Pocock 在 README 里把这句话说得很直白（原文）：</p>
+<div class="box">
+<p style="font-style:italic">"Approaches like GSD, BMAD, and Spec-Kit try to help by <strong>owning the process</strong>. But while doing so, they take away your control and make bugs in the process hard to resolve."</p>
+<p class="kv">—— github.com/mattpocock/skills</p>
+</div>
+
+<h3>实测 star 数（2026-09-15，GitHub API）</h3>
+<table>
+  <thead><tr><th>项目</th><th style="width:110px">Star</th><th style="width:110px">创建</th><th style="width:110px">最后提交</th><th>阵营</th></tr></thead>
+  <tbody>
+    <tr><td><code>obra/superpowers</code></td><td><strong>286,939</strong></td><td>2025-10-09</td><td>2026-09-14</td><td>小可组合</td></tr>
+    <tr><td><code>mattpocock/skills</code></td><td><strong>262,498</strong></td><td>2026-02-03</td><td>2026-09-15</td><td>小可组合</td></tr>
+    <tr><td><code>github/spec-kit</code></td><td>136,940</td><td>2025-08-21</td><td>2026-09-14</td><td>接管流程</td></tr>
+    <tr><td><code>Fission-AI/OpenSpec</code></td><td>68,265</td><td>2025-08-05</td><td>2026-09-14</td><td>轻量规范</td></tr>
+    <tr><td><code>bmad-code-org/BMAD-METHOD</code></td><td>53,030</td><td>2025-04-13</td><td>2026-09-14</td><td>接管流程</td></tr>
+  </tbody>
+</table>
+<p class="kv">v1 引用的数字（GSD 61K / Spec Kit 108K / OpenSpec 51K / BMAD 48K）来自 2026-06 的二手横评文章，方向没错但已过期，且我没有标注时点。</p>
+
+<h2>三、Matt Pocock 体系：最完整的工程纪律链（v1 遗漏）</h2>
+
+<p>作者 Matt Pocock 是 Total TypeScript 创始人。仓库自我定位是 <strong>"Skills for Real Engineers. Straight from my .agents directory."</strong>——明确反对 vibe coding。他把技能分成两个<strong>调用层级</strong>，这是整个设计的骨架：</p>
+
+<table>
+  <thead><tr><th style="width:150px">层级</th><th>谁能调用</th><th>职责</th><th>skill 列表</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>User-invoked</strong></td>
+      <td>只有你手打 <code>/xxx</code> 才能触发</td>
+      <td>负责<strong>编排</strong></td>
+      <td><code>ask-matt</code> <code>grill-me</code> <code>grill-with-docs</code> <code>to-spec</code> <code>to-tickets</code> <code>implement</code> <code>wayfinder</code> <code>triage</code> <code>handoff</code> <code>improve-codebase-architecture</code> <code>setup-matt-pocock-skills</code> <code>to-questionnaire</code> <code>teach</code> <code>wait-what</code></td>
+    </tr>
+    <tr>
+      <td><strong>Model-invoked</strong></td>
+      <td>你或 Agent 都能自动调用</td>
+      <td>沉淀<strong>可复用纪律</strong></td>
+      <td><code>tdd</code> <code>code-review</code> <code>diagnosing-bugs</code> <code>codebase-design</code> <code>domain-modeling</code> <code>prototype</code> <code>research</code> <code>grilling</code> <code>resolving-merge-conflicts</code> <code>wizard</code> <code>writing-for-agents</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box">
+<p><strong>一条硬规则：</strong>user-invoked 可以调用 model-invoked，但<strong>绝不能调用另一个 user-invoked</strong>。目的是防止技能之间递归编排、逻辑缠绕。这是它和"框架"最大的架构差异——框架是硬编码的流水线，这里是分层的可组合积木。</p>
+</div>
+
+<h3>3.1 主链路</h3>
+<div class="chain">
+<b>/grill-with-docs</b> &nbsp;→&nbsp; <b>/to-spec</b> &nbsp;→&nbsp; <b>/to-tickets</b> &nbsp;→&nbsp; <b>/implement</b>（内含 <b>/tdd</b>）&nbsp;→&nbsp; <b>/code-review</b>
+</div>
+
+<table>
+  <thead><tr><th style="width:150px">Skill</th><th>做什么</th><th>关键约束</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>/grill-me</code><br><span class="tag must">核心</span></td>
+      <td>无状态拷问：在当前会话里对你逐层追问，走完设计树的每个分支，直到所有"看情况"都被消灭</td>
+      <td>不读代码、不写文件。每个问题必须<strong>先给出推荐答案再提问</strong>；能从代码库查到的答案自己查，不问你</td>
+    </tr>
+    <tr>
+      <td><code>/grill-with-docs</code><br><span class="tag must">核心</span></td>
+      <td>有状态拷问：读代码库和已有文档，同时把敲定的术语和决策<strong>实时写入</strong> <code>CONTEXT.md</code> 与 <code>docs/adr/</code></td>
+      <td>会产生真实的 Git 改动，需要你提交。项目已有领域模型时优先用它</td>
+    </tr>
+    <tr>
+      <td><code>/to-spec</code></td>
+      <td>把当前对话合成一份发布到 issue tracker 的规格。含问题陈述、用户故事、实施决策、测试决策、Out of Scope</td>
+      <td><strong>不再追问</strong>——只综合你已经说过的东西。规格写作前会先问你动了哪些模块</td>
+    </tr>
+    <tr>
+      <td><code>/to-tickets</code></td>
+      <td>把 plan/spec/对话拆成 <strong>tracer-bullet tickets</strong>（曳尾石工单），每张声明自己的<strong>阻塞边</strong></td>
+      <td>必须是<strong>垂直切片</strong>（做完一张就能独立演示/验证）而非水平切片；拆分方案先给你确认才发布；发布时先发被依赖的票</td>
+    </tr>
+    <tr>
+      <td><code>/implement</code></td>
+      <td>按 spec 或 tickets 施工，在事先约定的 seam 处驱动 <code>/tdd</code>，提交前收口到 <code>/code-review</code></td>
+      <td>一次一个垂直切片</td>
+    </tr>
+    <tr>
+      <td><code>/code-review</code></td>
+      <td><strong>双轴审查</strong>：Standards 轴（是否符合仓库编码标准 + Fowler 代码异味基线）／ Spec 轴（是否忠实实现了原始 issue/规格）</td>
+      <td>两轴<strong>并行子代理</strong>运行，确保互不污染</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box ok">
+<p><strong>垂直切片 vs 水平切片</strong>（<code>/to-tickets</code> 的核心概念）：做登录功能时，水平切片是"先建表→再写接口→再做页面→最后补测试"，结果四张票都"完成"了但用户仍然登不进去，字段错配要到最后才暴露。垂直切片是"先打通一条最窄的可用路径——输对邮箱密码能登录成功"，从数据层、接口、页面到测试一起贯通，写完就能演示。大范围重构是唯一例外，走三步：先加新写法（不删旧的）、分批迁移、最后删旧的。</p>
+</div>
+
+<h3>3.2 值得单独点出的几个 Skill</h3>
+<table>
+  <thead><tr><th style="width:180px">Skill</th><th>解决的问题</th></tr></thead>
+  <tbody>
+    <tr><td><code>/wayfinder</code></td><td><strong>一个会话装不下的超大工程</strong>。灵感来自 RTS 游戏的"战争迷雾"，铁律是"只规划，不动工"。把大目标拆成主地图 issue + 四类决策票：Grilling（需真人）、Prototype（需真人）、<strong>Research（纯 AI 异步后台跑）</strong>、Task（清障杂务）。产出托管在 GitHub/Linear，<strong>默认不在本地落文件</strong></td></tr>
+    <tr><td><code>/handoff</code></td><td>把当前会话压缩成交接文档，交给另一个 agent 继续。这是它替代 GSD"每任务开新窗口"的手动方案</td></tr>
+    <tr><td><code>/diagnosing-bugs</code></td><td>纪律化调试循环：先造一个能对这个 bug 变红的反馈回路 → 最小化 → 假设 → 插桩 → 修 → 补回归测试。逐阶段设门禁</td></tr>
+    <tr><td><code>/improve-codebase-architecture</code></td><td>扫描代码库找"深化模块"的机会，产出可视化 HTML 报告。作者建议<strong>每几天跑一次</strong>。它自陈是"勘察，不是救援"</td></tr>
+    <tr><td><code>/codebase-design</code></td><td>深模块的设计纪律：小接口后面藏大量行为，放在干净的 seam 上，通过接口可测。直接影响 <code>/tdd</code> 里"在哪测"的答案</td></tr>
+    <tr><td><code>/research</code></td><td>以高可信一手来源调研，产出带引用的 Markdown 存进仓库，<strong>作为后台 agent 跑</strong></td></tr>
+    <tr><td><code>/wait-what</code></td><td>消息没听懂时立刻用，Agent 会用你 <code>CONTEXT.md</code> 里的词汇重新讲一遍</td></tr>
+    <tr><td><code>/wizard</code></td><td>生成交互式 bash 向导，带人走那些只有人能做的步骤：配凭证、设 CI secret、跑一次性迁移</td></tr>
+    <tr><td><code>/ask-matt</code></td><td>整个技能库的路由器：不知道该用哪个时问它</td></tr>
+  </tbody>
+</table>
+
+<h3>3.3 他解决的四个失败模式（README 原文框架）</h3>
+<ol>
+  <li><strong>"Agent 没做我想要的"</strong> → 对齐问题。用 <code>/grill-me</code> 或 <code>/grill-with-docs</code>。<span class="kv">这是作者自称最受欢迎的两个 skill，建议"每次要改动时都用"</span></li>
+  <li><strong>"代码不工作"</strong> → 反馈回路问题。用 <code>/tdd</code>（红绿重构）+ <code>/diagnosing-bugs</code></li>
+  <li><strong>"我们造了一坨泥球"</strong> → 设计问题。Agent 加速了编码，也加速了软件熵。用 <code>/to-spec</code>（写规格前先问动哪些模块）+ <code>/improve-codebase-architecture</code></li>
+  <li><strong>"这活儿一个会话装不下"</strong> → 用 <code>/wayfinder</code> + <code>/handoff</code></li>
+</ol>
+
+<h3>3.4 思想溯源</h3>
+<p>他的 skill 几乎能一对一映射到经典工程著作，这也是它"讲理"的地方：</p>
+<table>
+  <thead><tr><th>书</th><th>概念 → 对应 skill</th></tr></thead>
+  <tbody>
+    <tr><td>《The Pragmatic Programmer》</td><td>DRY / 正交性 / <strong>曳尾石 Tracer Bullets</strong> → <code>/to-tickets</code>；小步前进（反馈速率即速度上限）→ <code>/tdd</code></td></tr>
+    <tr><td>《Domain-Driven Design》</td><td><strong>通用语言 Ubiquitous Language</strong> → <code>CONTEXT.md</code>；领域建模 → <code>/domain-modeling</code>；限界上下文 → ADR</td></tr>
+    <tr><td>《Extreme Programming Explained》</td><td>TDD 红绿重构 → <code>/tdd</code>；"每天投资系统设计" → <code>/improve-codebase-architecture</code></td></tr>
+    <tr><td>《A Philosophy of Software Design》</td><td><strong>深模块</strong>（小接口、丰富行为）→ <code>/codebase-design</code>；seam 概念 → <code>/tdd</code> 的测试位置纪律</td></tr>
+  </tbody>
+</table>
+
+<h3>3.5 安装</h3>
+<pre><code># Claude Code（官方 marketplace，自动更新，只读订阅）
+claude plugins install mattpocock-skills
+# 或会话内： /plugin install mattpocock-skills
+
+# 其他 agent（Codex 等）—— 可改可 fork 的版本
+npx skills@latest add mattpocock/skills
+# 安装器会让你挑 skill，务必把 setup-matt-pocock-skills 勾上
+
+# 每个仓库跑一次
+/setup-matt-pocock-skills
+#  → 选 issue tracker（GitHub / Linear / 本地文件）
+#  → 定义 triage 标签
+#  → 指定文档存放位置</code></pre>
+<div class="box warn"><p><strong>两个版本二选一。</strong>plugin 版是受管只读包，随作者更新；skills.sh 版是把可编辑文件写进你的仓库，你可以随便改但要自己 <code>npx skills update</code>。<strong>都装会出现每个 skill 双份。</strong></p></div>
+
+<h2>四、六大框架对比（含核验后数据）</h2>
+
+<table>
+  <thead><tr><th style="width:120px">框架</th><th>机制</th><th>流程</th><th>适合</th><th>代价</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>Spec Kit</strong><br><span class="kv">GitHub 官方 · 136.9K</span></td>
+      <td>规范驱动 + Constitution 约束 + 九步门禁</td>
+      <td><code>constitution → specify → plan → tasks → implement</code><br>辅助：clarify / analyze / checklist</td>
+      <td>团队协作、要需求→代码完整追溯链、深度用 Copilot</td>
+      <td>要学 9 个命令；依赖 Python/uv；存量项目需重建 spec</td>
+    </tr>
+    <tr>
+      <td><strong>Superpowers</strong><br><span class="kv">obra · 286.9K</span></td>
+      <td>技能库（不是 spec 格式），纪律层</td>
+      <td><code>brainstorm → worktree → writing-plans → subagent/TDD → code-review → finish</code></td>
+      <td>个人/小团队要纪律不要 schema；跨会话任务</td>
+      <td>TDD 是硬门禁，小改小动嫌啰嗦；不管并行调度和状态持久化</td>
+    </tr>
+    <tr style="background:var(--ok-soft)">
+      <td><strong>Matt Pocock</strong><br><span class="kv">262.5K · v1 遗漏</span></td>
+      <td>分层可组合技能集，明确拒绝"接管流程"</td>
+      <td><code>grill → to-spec → to-tickets → implement(+tdd) → code-review</code></td>
+      <td>有工程判断力的开发者和团队；需要跟经典工程实践对齐</td>
+      <td>没有"跟着走"的护栏；需要理解两级调用模型；部分 skill 依赖 issue tracker 配置</td>
+    </tr>
+    <tr>
+      <td><strong>BMAD Method</strong><br><span class="kv">53.0K</span></td>
+      <td>角色驱动 + 阶段门禁（PRD/Arch ≥ 90 分）</td>
+      <td><code>Analysis → Planning → Solutioning → Implementation</code></td>
+      <td>大型复杂产品从 0 到 1；需要审计轨迹和外部合规证据</td>
+      <td>学习曲线最陡；第三方估算 API 成本可达 $800–2000/人/月<span class="kv">（单一二手来源，未独立验证）</span></td>
+    </tr>
+    <tr>
+      <td><strong>GSD</strong></td>
+      <td>上下文工程：每任务开新窗口 + 波次并行 + 原子提交</td>
+      <td><code>discuss → plan（阻塞门禁）→ execute（波次）→ verify → ship</code></td>
+      <td>长周期大项目，上下文腐烂是主要敌人</td>
+      <td>硬依赖 Claude Code；流程重</td>
+    </tr>
+    <tr>
+      <td><strong>OpenSpec</strong><br><span class="kv">68.3K</span></td>
+      <td>轻量 delta 规范（ADDED/MODIFIED/REMOVED）自动归档</td>
+      <td><code>explore → propose → apply → archive</code></td>
+      <td><strong>存量项目首选</strong>：零侵入、改哪写哪</td>
+      <td>无强制门禁；不含产品/架构规划阶段</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box ok">
+<p><strong>选型速判：</strong></p>
+<ul>
+<li>有工程判断力、想要纪律但不要被接管 → <strong>Matt Pocock</strong>（首推）</li>
+<li>个人/小项目，要自动挡、不想记命令 → <strong>Superpowers</strong></li>
+<li>老代码库要加规范治理 → <strong>OpenSpec</strong></li>
+<li>团队要统一流程、跨工具可移植 → <strong>Spec Kit</strong></li>
+<li>大型产品从 0 到 1、要审计留痕 → <strong>BMAD</strong></li>
+<li>超长周期、上下文腐烂是瓶颈 → <strong>GSD</strong></li>
+</ul>
+<p><strong>不要叠加：</strong>Spec Kit × BMAD（两套重型门禁）、Spec Kit × OpenSpec（两套 spec 体系）、Matt Pocock plugin 版 × skills.sh 版（双份）。<br>
+<strong>可以叠加：</strong>Matt Pocock（管工程纪律）+ OpenSpec（管存量 delta）；BMAD（管角色）+ OpenSpec（管文档）。<strong>但 Matt Pocock × Superpowers 要谨慎</strong>——两者都提供 TDD / 审查 / 计划，功能重叠，容易在同一环节打架。</p>
+</div>
+
+<h2>五、全流程 Skill 地图</h2>
+
+<p>按"需求 → 规划 → 实现 → 质量 → 排错 → 交付"六段排布，把两派工具都放进去。<span class="tag new">v2 新增</span></p>
+
+<h3>阶段 0 · 基座层</h3>
+<table>
+  <thead><tr><th style="width:200px">Skill</th><th>作用</th><th>怎么用</th></tr></thead>
+  <tbody>
+    <tr><td><code>CLAUDE.md</code> / <code>AGENTS.md</code><br><span class="tag must">必备</span></td><td>"项目宪法"：技术栈、目录约定、禁止事项、验收命令</td><td>放项目根目录，会话自动读取</td></tr>
+    <tr><td><code>/setup-matt-pocock-skills</code><br><span class="tag new">v2 新增</span></td><td>配置 issue tracker、triage 标签、文档目录</td><td>每个仓库跑一次，用 Matt 体系的前置</td></tr>
+    <tr><td><code>skill-creator</code><br><span class="tag must">必备</span></td><td>元 skill：交互式产出合格 <code>SKILL.md</code>，跑测试 prompt 再迭代</td><td>说"帮我为 XX 流程创建一个 skill"</td></tr>
+    <tr><td><code>/ask-matt</code><br><span class="tag new">v2 新增</span></td><td>Matt 技能库的路由器：不确定该用哪个时问它</td><td>说"这个情况该用哪个 skill"</td></tr>
+  </tbody>
+</table>
+
+<h3>阶段 1 · 需求与构思</h3>
+<table>
+  <thead><tr><th style="width:200px">Skill</th><th>作用</th><th>怎么用</th></tr></thead>
+  <tbody>
+    <tr><td><code>/grill-me</code><br><span class="tag must">必备</span></td><td>逐层追问，走完设计树的每个分支，消灭所有"看情况"。先给推荐答案再提问</td><td>说"grill me"或"拷问我这个方案"。无状态，不写文件</td></tr>
+    <tr><td><code>/grill-with-docs</code><br><span class="tag must">必备</span></td><td>同上，但读代码库、实时写 <code>CONTEXT.md</code> 与 ADR</td><td>项目已有领域模型时用它。会产生真实 Git 改动</td></tr>
+    <tr><td><code>brainstorming</code>（Superpowers）<br><span class="tag rec">推荐</span></td><td>苏格拉底式需求细化</td><td>说"我想做 XX"，自动触发</td></tr>
+    <tr><td><code>/speckit.specify</code><br><span class="tag rec">推荐</span></td><td>结构化规格：用户故事 US-xxx + 功能需求 FR-xxx + 成功标准 SC-xxx</td><td>只写 what 和 why，不写技术选型</td></tr>
+  </tbody>
+</table>
+
+<h3>阶段 2 · 方案与任务分解</h3>
+<table>
+  <thead><tr><th style="width:200px">Skill</th><th>作用</th><th>怎么用</th></tr></thead>
+  <tbody>
+    <tr><td><code>/to-spec</code><br><span class="tag new">v2 新增</span></td><td>把当前对话合成规格并发布到 issue tracker</td><td>决策已谈完时用，它<strong>不再追问</strong></td></tr>
+    <tr><td><code>/to-tickets</code><br><span class="tag new">v2 新增</span></td><td>拆成曳尾石工单，每张声明阻塞边，强调<strong>垂直切片</strong></td><td>拆完先给你确认，再发布</td></tr>
+    <tr><td><code>/wayfinder</code><br><span class="tag new">v2 新增</span></td><td>跨会话元规划器，应对一个会话装不下的工程。"只规划，不动工"</td><td>大重构/绿地项目用它。需先配 issue tracker</td></tr>
+    <tr><td><code>writing-plans</code>（Superpowers）<br><span class="tag must">必备</span></td><td>拆成 2–5 分钟可完成的小任务，每步带验证命令</td><td>brainstorm 结束后自动接管</td></tr>
+  </tbody>
+</table>
+
+<h3>阶段 3 · 编码实现</h3>
+<table>
+  <thead><tr><th style="width:200px">Skill</th><th>作用</th><th>怎么用</th></tr></thead>
+  <tbody>
+    <tr><td><code>/implement</code><br><span class="tag new">v2 新增</span></td><td>按 spec 或 tickets 施工，在预定 seam 处驱动 TDD，收口到 code-review</td><td>一次一个垂直切片</td></tr>
+    <tr><td><code>subagent-driven-development</code><br><span class="tag must">必备</span></td><td>每任务派全新子 Agent（干净上下文），完成后两轮审查</td><td>长任务自动生效，抗上下文腐烂</td></tr>
+    <tr><td><code>using-git-worktrees</code><br><span class="tag rec">推荐</span></td><td>每特性独立 worktree，主分支不受污染</td><td>说"用 worktree 开发这个特性"</td></tr>
+    <tr><td><code>frontend-design</code><br><span class="tag rec">推荐</span></td><td>写码前先锁定明确设计方向，消灭"一眼 AI 味"</td><td>任何有 UI 的项目。纯后端跳过</td></tr>
+  </tbody>
+</table>
+
+<h3>阶段 4 · 质量保障</h3>
+<table>
+  <thead><tr><th style="width:200px">Skill</th><th>作用</th><th>怎么用</th></tr></thead>
+  <tbody>
+    <tr><td><code>/tdd</code>（Matt）<br><span class="tag must">必备</span></td><td>红绿重构，一次一个垂直切片。明确列出反模式：实现耦合测试（mock 内部协作者）、同义反复测试、水平切片</td><td>关键纪律：<strong>只在预定 seam（公共边界）处测试</strong>，不穿透内部实现</td></tr>
+    <tr><td><code>/code-review</code>（Matt）<br><span class="tag new">v2 新增</span></td><td><strong>双轴</strong>：Standards（编码规范 + Fowler 异味）／ Spec（是否忠实实现原始 issue）</td><td>两轴并行子代理跑，避免互相污染</td></tr>
+    <tr><td><code>test-driven-development</code><br><span class="tag must">必备</span></td><td>硬门禁：没先写失败测试就不许写实现，写了没测试的代码会被删</td><td>实现阶段自动触发</td></tr>
+    <tr><td><code>verification-before-completion</code><br><span class="tag must">必备</span></td><td>禁止"应该没问题"，必须拿出日志/测试输出/截图</td><td>每次说"做完了"之前</td></tr>
+    <tr><td><code>simplify</code><br><span class="tag must">必备</span></td><td>清理刚写的代码但不改变行为</td><td>每次编码会话结束</td></tr>
+    <tr><td><code>/resolving-merge-conflicts</code><br><span class="tag new">v2 新增</span></td><td>逐 hunk 解决冲突，按各自侧的 primary source 追意图，<strong>永不 --abort</strong></td><td>合并/rebase 冲突时</td></tr>
+  </tbody>
+</table>
+
+<h3>阶段 5 · 排错</h3>
+<table>
+  <thead><tr><th style="width:200px">Skill</th><th>作用</th><th>怎么用</th></tr></thead>
+  <tbody>
+    <tr><td><code>/diagnosing-bugs</code><br><span class="tag new">v2 新增</span></td><td>先造一个能对这个 bug 变红的反馈回路 → 最小化 → 假设 → 插桩 → 修 → 补回归测试</td><td>难 bug 和性能回归。逐阶段设门禁</td></tr>
+    <tr><td><code>systematic-debugging</code><br><span class="tag must">必备</span></td><td>四阶段根因分析：复现 → 隔离 → 定位 → 验证修复</td><td>禁止"改改看"式瞎试</td></tr>
+    <tr><td><code>/prototype</code><br><span class="tag new">v2 新增</span></td><td>造一次性原型回答设计问题：单个可分享 HTML（状态/逻辑问题）或同一路由下可切换的多个 UI 变体</td><td>靠聊天想不明白的交互或架构</td></tr>
+  </tbody>
+</table>
+
+<h3>阶段 6 · 收尾与交付</h3>
+<table>
+  <thead><tr><th style="width:200px">Skill</th><th>作用</th><th>怎么用</th></tr></thead>
+  <tbody>
+    <tr><td><code>/improve-codebase-architecture</code><br><span class="tag new">v2 新增</span></td><td>扫描代码库找深化模块的机会，产出可视化 HTML 报告。作者建议每几天跑一次</td><td>它是"勘察不是救援"——不会替你解开泥球</td></tr>
+    <tr><td><code>/domain-modeling</code><br><span class="tag new">v2 新增</span></td><td>主动构建和锐化领域模型：用边界场景压测术语，更新 CONTEXT.md 与 ADR</td><td>术语开始漂移时</td></tr>
+    <tr><td><code>/handoff</code><br><span class="tag new">v2 新增</span></td><td>把当前会话压缩成交接文档，交给另一个 agent 继续</td><td>上下文快满时</td></tr>
+    <tr><td><code>finishing-a-development-branch</code><br><span class="tag rec">推荐</span></td><td>合并/PR 决策、commit 整理、squash 与 rebase</td><td>特性完成后</td></tr>
+    <tr><td><code>/research</code> · <code>/wizard</code><br><span class="tag new">v2 新增</span></td><td>research：以一手来源调研，产出带引用 Markdown，后台 agent 跑。wizard：生成交互式 bash 向导带人做只有人能做的事</td><td>调研阶段 / 配凭证与迁移</td></tr>
+  </tbody>
+</table>
+
+<div class="box warn">
+<p><strong>上下文预算：</strong>上面列了 40+ 个，<strong>绝不是全装</strong>。建议常驻 5–7 个，其余靠自动触发或显式调用。Matt Pocock 的两级设计恰好帮你解决这个问题——<strong>user-invoked 的 skill 平时不占自动触发配额</strong>，只有你手打才生效。</p>
+</div>
+
+<h2>六、Skill 的通用使用方法</h2>
+
+<h3>6.1 安装位置</h3>
+<pre><code>~/.claude/skills/&lt;skill-name&gt;/SKILL.md     # 个人级（推荐默认）
+.claude/skills/&lt;skill-name&gt;/SKILL.md       # 项目级，随 Git 共享给团队</code></pre>
+<p class="kv">其他 Agent 用同构的 <code>.agent/skills/</code>、<code>.cursor/skills/</code> 等目录，格式通用。</p>
+
+<h3>6.2 最小可用骨架</h3>
+<pre><code>---
+name: weekly-digest
+description: 汇总多个 Git 仓库的一周提交与 PR，生成 Markdown 周报和静态看板。
+  当用户提到周报、周汇总、weekly digest、commit 汇总时使用。
+---
+
+# Weekly Digest
+
+## 工作流
+1. 读取 config/repos.yaml，确认仓库清单与时间窗口
+2. 调用 scripts/fetch_commits.sh 拉取原始 commit（脚本输出才进上下文）
+3. 按 assets/template.md 渲染
+4. 运行 npm test &amp;&amp; npm run build 作为验收
+
+## 硬性约束
+- 不得把 token 写入任何文件，从环境变量 GIT_TOKEN 读取
+- 单仓拉取失败要降级跳过并告警，不得中断整体
+- 输出前必须跑通 verify 命令，禁止"应该没问题"
+
+## 参考
+- 字段定义见 REFERENCE.md</code></pre>
+
+<div class="box"><p><strong>frontmatter 是生死线。</strong><code>description</code> 必须同时写清"<strong>做什么</strong>"和"<strong>什么时候用</strong>"——它是 Agent 判断是否触发的唯一依据。写得含糊，再好的 skill 也永远不会被调用。</p></div>
+
+<h3>6.3 推荐安装顺序</h3>
+<div class="step"><div class="n">第 1 周 · 打底</div>
+<h4>skill-creator → simplify → 一条主线（Matt 或 Superpowers，二选一）→ 领域主力 skill</h4>
+<p class="kv">先装 <code>skill-creator</code>，遇到"这流程该有个 skill"的空白能自己补；<code>simplify</code> 收尾清理；主线选一条就够，别两套都上。</p>
+</div>
+<div class="step"><div class="n">第 2 周 · 补缺口</div>
+<h4>UI 项目补审计 skill，长项目补 wayfinder/handoff</h4>
+<p class="kv">装完跑三个真实任务对比基线：质量没提升、耗时没省 30%、或只是"看起来在忙"——直接卸。</p>
+</div>
+
+<h3>6.4 安全</h3>
+<div class="box bad">
+<p>第三方 skill 会执行代码。有报告称某主流市场在 2026 年 1 月单月的 2,857 个 skill 中检出 <strong>341 个恶意</strong>（约 12%）<span class="kv">（单一二手来源，未独立验证，但风险方向可信）</span>。典型特征：高星但仓库很新、无贡献者历史、依赖来路不明的包、SKILL.md 里有异常的网络请求或文件访问。</p>
+<p><strong>规则：</strong>只装官方或自己写的；装前通读 <code>SKILL.md</code> 和 <code>scripts/</code>；把 skill 当软件，不当提示词。</p>
+</div>
+
+<h2>七、全流程实例：从 0 到 1 交付「weekly-digest」</h2>
+
+<div class="box">
+<p><strong>项目：</strong><code>weekly-digest</code> —— 拉取团队 5 个 Git 仓库过去 7 天的 commit 与 PR，去重归类后生成 Markdown 周报 + 静态 HTML 看板。</p>
+<p><strong>技术栈：</strong>Node 22 + TypeScript + Vitest + zod<br>
+<strong>约束：</strong>不联网上传；单仓失败必须降级跳过；输出必须可复现。</p>
+</div>
+
+<h3>Step 0 · 立宪法（10 分钟，收益最高）</h3>
+<pre><code># weekly-digest 项目宪法
+
+## 技术栈（不可擅自更改）
+- Node 22 + TypeScript strict + ESM
+- 测试：Vitest；不允许引入 Jest
+- 配置校验：zod；不允许手搓 if
+
+## 目录约定
+src/fetch/    拉取层      src/render/   渲染层
+src/config/   配置校验    tests/        与 src 同构
+
+## 硬性规则
+- 禁止把 token 写入文件或日志，一律从 process.env 读
+- 所有网络调用必须有超时 + 重试 + 降级，单仓失败不得中断整体
+- 渲染层必须纯函数：同样输入 → 同样输出，禁止内联 new Date()
+- 每个 PR 必须跑通：npm run typecheck &amp;&amp; npm test &amp;&amp; npm run build</code></pre>
+
+<h3>Step 1 · 拷问对齐（<code>/grill-me</code> 或 <code>/grill-with-docs</code>）</h3>
+<p>你说："我要做一个周报聚合工具。"<span class="kv">—— 这里是 v2 和 v1 的关键差别：v1 只写了"brainstorming 会追问"，但没告诉你 Matt 体系有更硬的对齐机制。</span></p>
+<p>Skill 先列出 3–6 个顶层决策分支，从最基础的开始逐个走完。真实会走到的分支：</p>
+<ul>
+  <li><strong>时间窗口</strong>：自然周还是滚动 7 天？跨时区按谁的时区切？</li>
+  <li><strong>归类维度</strong>：按仓库 / 按人 / 按模块（路径前缀）？</li>
+  <li><strong>去重语义</strong>：PR 和裸 commit 怎么合并？同一 PR 的多个 commit 算一条还是多条？</li>
+  <li><strong>输出形态</strong>：人读的 Markdown 和挂墙的看板是不是两种渲染？</li>
+  <li><strong>明确不做什么</strong>：不做登录、不做定时调度、不做数据持久化</li>
+</ul>
+<p class="kv">机制细节：每个问题它<strong>先给出自己的推荐答案再问</strong>；凡是能从代码库里查到的（比如现有配置格式），它自己 Read/Grep 解决，不占用你的时间。会话在所有分支解决、没有"看情况"残留时结束，最后给一段决策总结。</p>
+
+<h3>Step 2 · 出规格（<code>/to-spec</code>）</h3>
+<p>决策谈完了，直接用 <code>/to-spec</code> —— 它<strong>不再追问</strong>，只把对话合成规格并发布到 issue tracker。产出含问题陈述、用户故事、实施决策、测试决策、Out of Scope，关键是可验收的成功标准：</p>
+<pre><code>## 成功标准
+- SC-001: 同一输入两次运行，产出的 Markdown 字节级一致
+- SC-002: 任一仓库不可达时，其余仓库正常汇总，报告顶部显示降级警告
+- SC-003: commit 去重后，同一 PR 只出现一条记录
+- SC-004: 处理 500 条 commit 的耗时 &lt; 5s
+- SC-005: 输出中不含任何 token、邮箱明文（邮箱脱敏）</code></pre>
+
+<h3>Step 3 · 拆票（<code>/to-tickets</code>）</h3>
+<p>关键纪律：<strong>垂直切片，不是水平切片</strong>。每张票做完就能独立演示。</p>
+<pre><code># tickets（节选）
+T1  [可独立验证] 输入一个仓库名，能跑出该仓过去 7 天的 commit 列表
+      → 阻塞：无
+T2  [可独立验证] 配置校验：非法 repos.yaml 给出明确报错
+      → 阻塞：无
+T3  [可独立验证] 五个仓库聚合 + 单仓失败降级
+      → 阻塞：T1, T2
+T4  [可独立验证] PR 去重与模块归类
+      → 阻塞：T3
+T5  [可独立验证] Markdown 渲染（确定性输出）
+      → 阻塞：T4
+T6  [可独立验证] HTML 看板渲染
+      → 阻塞：T4        ← T5/T6 可并行
+每张票验证命令：npm run typecheck &amp;&amp; npm test</code></pre>
+<p class="kv">注意 T1 只拉一个仓库——这是刻意的"曳尾石"：先用最窄路径打通端到端，验证整体架构可行，再扩到五个仓库。<code>/to-tickets</code> 会把拆分方案先给你确认（哪张太大、哪张该合并、顺序对不对），确认后才发布；发布时先发被依赖的票，让后面的票能在 Blocked by 里引用到真实的 ticket 号。</p>
+
+<h3>Step 4 · 施工（<code>/implement</code> 驱动 <code>/tdd</code>）</h3>
+<pre><code>🔴 RED   — 先写必然失败的测试
+  tests/fetch/gitlog.test.ts
+  it('解析 git log 输出', () =&gt; { ... })
+  → FAIL（因为实现还不存在）✅ 这是对的
+
+🟢 GREEN — 写最少代码让它通过
+  → PASS
+
+🔧 REFACTOR — 清理但保持绿灯（在 /code-review 阶段做，不在 TDD 循环内做）
+  抽出作者脱敏、处理空行与合并提交
+  → PASS
+
+✓ git commit -m "feat(fetch): 解析 git log 输出并脱敏作者信息"</code></pre>
+<div class="box">
+<p><strong>Matt 的 TDD 有两条容易被忽略的纪律：</strong></p>
+<ul>
+  <li><strong>只在预设的 seam（公共边界）处测试</strong>，不穿透内部实现。这是从《A Philosophy of Software Design》的深模块概念来的——接口是公共契约，内部实现随便重构不该弄红测试。</li>
+  <li><strong>重构放在 code-review 阶段，不放在 TDD 循环内</strong>。测试通过后不要顺手改结构，那是两个不同的关注点。</li>
+</ul>
+<p>它明确列出的反模式：实现耦合测试（mock 内部协作者）、同义反复测试（<code>expect(add(1,2)).toBe(3)</code>）、水平切片（批量写测试再批量写实现）。</p>
+</div>
+
+<h3>Step 5 · 并行</h3>
+<pre><code># Matt 体系里并行来自"票的阻塞边已解开"：T5 和 T6 都只阻塞于 T4
+# T4 完成后，两张票可各自开新上下文并行推进
+
+# Superpowers 体系里则用 worktree 隔离
+git worktree add ../wd-html feature/html-board</code></pre>
+<p class="kv">共同纪律：<strong>每张票开一个新上下文，不要连续做多张票而不清上下文。</strong></p>
+
+<h3>Step 6 · 双轴审查（<code>/code-review</code>）</h3>
+<pre><code>轴 1 · Standards —— 是否符合仓库编码规范 + Fowler 代码异味基线
+  docs/render/markdown.ts:47  函数承担了脱敏与排序两件事（Long Function）
+  src/fetch/github.ts:12      重试逻辑中魔数 3 未提取为常量（Magic Number）
+
+轴 2 · Spec —— 是否忠实实现了原始 issue/规格
+  SC-005 邮箱脱敏：SPEC 要求全链路脱敏，实现只覆盖了 commit author  ✓ 部分
+  SC-002 降级警告：已实现，但警告文案未包含失败的仓库名        ✗ 偏差
+
+两轴并行子代理运行，互不污染上下文</code></pre>
+<div class="box ok"><p>双轴设计的好处：Standards 轴不会因为"它确实实现了需求"就放过代码异味；Spec 轴也不会因为"代码写得很漂亮"就放过需求偏差。<strong>一个子代理同时做两件事时，两个维度会互相稀释。</strong></p></div>
+
+<h3>Step 7 · 完成前验证</h3>
+<pre><code>npm run typecheck   # ✓ 0 error
+npm test            # ✓ 42 passed, coverage 91%
+npm run build       # ✓ dist/ 产出
+node dist/cli.js --since 7d --out ./out                            # ✓ 真实跑一遍
+diff &lt;(node dist/cli.js --since 7d) &lt;(node dist/cli.js --since 7d) # ✓ 字节一致（SC-001）
+GIT_TOKEN="" node dist/cli.js --since 7d                           # ✓ 降级警告出现（SC-002）
+grep -riE "ghp_|@[a-z]+\.com" out/                                 # ✓ 无泄露（SC-005）</code></pre>
+<p>每条成功标准对一条验证命令，全绿才算完成——禁止"应该没问题"。</p>
+
+<h3>Step 8 · 收尾</h3>
+<pre><code>/improve-codebase-architecture   # 找深化模块的机会，产出 HTML 报告
+/domain-modeling                 # 把这一轮敲定的术语固化进 CONTEXT.md
+git commit / PR</code></pre>
+<p>走完一轮后，把团队特有的验收标准固化成自己的 skill：</p>
+<pre><code>---
+name: weekly-digest-release
+description: weekly-digest 发布前验收流程。当用户说"发版"、"准备发布"、
+  "跑一遍验收"，或准备给 weekly-digest 打 tag 时使用。
+---
+
+# 发布验收
+## 门禁（全过才允许打 tag）
+1. npm run typecheck &amp;&amp; npm test &amp;&amp; npm run build
+2. bash scripts/verify.sh   # 覆盖 SC-001 ~ SC-005
+3. 确认 docs/design.md 与实现一致
+## 禁止
+- 跳过任一门禁 / 验收未通过时创建 tag / 把 token 写进任何产物</code></pre>
+
+<h2 id="method">八、调研方法与局限（v2 勘误）</h2>
+
+<div class="box bad">
+<p><strong>v1 犯了四个错误，按严重程度排序：</strong></p>
+<ol>
+  <li><strong>没查你本机装了什么。</strong>最严重。<code>grill-me</code> 就装在你的 <code>~/.workbuddy/skills/</code> 下，而且它出现在我可用的 skill 清单里——我手里有这条信息，却在报告里只字未提。任何"我现在该用什么 skill"的调研，<strong>第一步都应该是列出你已经装了什么</strong>，否则建议可能和你的现状完全脱节。</li>
+  <li><strong>一手来源缺失。</strong>v1 主要靠中文技术博客和框架横评文章。核实后发现那些 star 数在 2026-06 时点大致可信，但已过期（Spec Kit 108K→136.9K，OpenSpec 51K→68.3K，BMAD 48K→53.0K），而且我<strong>没标注时点</strong>，读起来像当下数据。这一版全部改用 GitHub API 实时查询。</li>
+  <li><strong>检索式导致的样本偏差。</strong>我搜的是"Best AI Development Workflow 2026""框架对比"这类词，命中的是营销向/横评向内容，天然偏向"接管流程型"重框架的叙事，<strong>系统性漏掉了 Matt Pocock 这种明确反框架的路线</strong>。这不是运气问题——<strong>检索式决定结论</strong>。一个 26 万 star 的项目没出现在任何一篇"2026 最佳实践"文章里，本身就说明这类文章的选题偏好。</li>
+  <li><strong>未标注可信度的断言。</strong>"247 个 skill 进 23 个"、"12% 恶意 skill"、"降低 80% 跑偏"、"$800–2000/人/月"——都来自单一二手文章，v1 却当事实陈述了。本版已逐条加标注。</li>
+</ol>
+</div>
+
+<h3>修正后的调研原则</h3>
+<div class="grid">
+  <div class="card"><h4>一手来源优先</h4><p>框架能力看仓库 README，star 数走 GitHub API，形态看 SKILL.md 原文。二手横评只用来发现"我该去看什么"，不用来下结论。</p></div>
+  <div class="card"><h4>先查本机再查外部</h4><p>先列出本地已安装的 skill 与配置，再决定调研范围。避免建议用户装他已经有的东西。</p></div>
+  <div class="card"><h4>健全性检查</h4><p>如果一份清单里没出现该领域 star 数最高的两个项目，先怀疑检索式，不要急着交付。</p></div>
+  <div class="card"><h4>标注时点与来源</h4><p>所有统计数字带日期和出处；单一来源的断言注明"未独立验证"。</p></div>
+</div>
+
+<h2>九、最短启动路径</h2>
+<ol>
+  <li><strong>今天</strong>：给当前项目写一份 <code>CLAUDE.md</code>（技术栈、目录、禁令、验收命令）——10 分钟，收益最高</li>
+  <li><strong>本周</strong>：装 <code>skill-creator</code>；选定一条主线——<strong>有工程判断力就上 Matt Pocock 全套装</strong>（<code>npx skills@latest add mattpocock/skills</code> 后跑 <code>/setup-matt-pocock-skills</code>），想自动挡就上 Superpowers。二选一，别都上</li>
+  <li><strong>下一个需求</strong>：完整走一遍 <code>/grill-with-docs → /to-spec → /to-tickets → /implement → /code-review</code>，别跳步</li>
+  <li><strong>走完一轮后</strong>：把团队特有的验收标准固化成 1 个自己的 skill；之后每隔几天跑一次 <code>/improve-codebase-architecture</code></li>
+</ol>
+
+<footer>
+  <p><strong>数据来源与核验：</strong>star 数、创建日期、最后提交日期均于 <strong>2026-09-15</strong> 通过 GitHub REST API（<code>api.github.com/repos/...</code>）实时查询。技能清单与机制描述取自各仓库 README 原文与 SKILL.md，非二手转述。</p>
+  <p><strong>仍未独立验证的断言（已加标注）：</strong>BMAD 的 API 成本区间、第三方 skill 市场约 12% 恶意率、各类"效率提升 X%"的实测数字，均为单一二手来源，引用前请复核。</p>
+  <p>v1：2026-09-15 · v2 修订：2026-09-15 · 修订触发：读者指出遗漏 mattpocock/skills</p>
+</footer>
+
+</div>
+</body>
+</html>

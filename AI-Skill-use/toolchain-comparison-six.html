@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>六套 AI 开发工具链 · 逐步对比演练</title>
+<style>
+  :root{
+    --bg:#fff;--fg:#16181d;--muted:#6b7280;--line:#e5e7eb;--soft:#f7f8fa;--code:#f6f8fa;
+    --accent:#185FA5;--accent-soft:#E6F1FB;--ok:#0F6E56;--ok-soft:#E1F5EE;
+    --warn:#854F0B;--warn-soft:#FAEEDA;--red:#A32D2D;--red-soft:#FCEBEB;
+    --purple:#534AB7;--purple-soft:#EEEDFE;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-size:15px;line-height:1.7;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .top{max-width:1200px;margin:0 auto;padding:34px 24px 0}
+  h1{font-size:24px;font-weight:600;margin:0 0 8px}
+  .lede{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:0}
+  .tabs button{font-family:inherit;font-size:13.5px;padding:9px 16px;border:1px solid var(--line);
+    border-bottom:none;background:var(--soft);color:var(--muted);cursor:pointer;border-radius:8px 8px 0 0;margin-bottom:-2px}
+  .tabs button:hover{color:var(--fg)}
+  .tabs button.on{background:#fff;color:var(--accent);font-weight:600;border-color:var(--accent);border-bottom:2px solid #fff}
+  .tabs button .st{font-size:11px;color:#9aa1ab;margin-left:6px;font-variant-numeric:tabular-nums}
+  .panel{display:none;padding:26px 0 0} .panel.on{display:block}
+  .card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:20px}
+  .card .row{display:flex;gap:22px;flex-wrap:wrap;font-size:13.5px}
+  .card .row div{min-width:190px}
+  .card b{font-weight:600}
+  .badge{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  .b-ok{background:var(--ok-soft);color:var(--ok);border:1px solid #9FE1CB}
+  .b-part{background:var(--warn-soft);color:var(--warn);border:1px solid #FAC775}
+  .shell{display:grid;grid-template-columns:250px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:4px}
+  nav{background:var(--soft);border-right:1px solid var(--line);padding:12px 0}
+  nav button{display:block;width:100%;text-align:left;background:none;border:none;cursor:pointer;
+    padding:9px 16px;font-size:13px;color:var(--muted);font-family:inherit;line-height:1.45;border-left:3px solid transparent}
+  nav button:hover{background:#eef1f5;color:var(--fg)}
+  nav button.on{background:#fff;color:var(--accent);font-weight:600;border-left-color:var(--accent)}
+  nav button .n{display:inline-block;width:18px;color:#9aa1ab;font-variant-numeric:tabular-nums}
+  nav button.on .n{color:var(--accent)}
+  main{padding:26px 32px 36px;min-height:520px}
+  .step{display:none} .step.on{display:block}
+  .stage{display:inline-block;font-size:12px;padding:2px 10px;border-radius:999px;background:var(--accent-soft);
+    color:var(--accent);border:1px solid #B5D4F4;margin-bottom:12px}
+  .step h2{font-size:19px;font-weight:600;margin:0 0 4px}
+  .lbl{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.05em;margin:20px 0 6px;text-transform:uppercase}
+  pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;
+    font-size:12.5px;line-height:1.62;margin:6px 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .bub{border-radius:9px;padding:11px 14px;margin:6px 0;font-size:13.5px;white-space:pre-wrap}
+  .you{background:var(--ok-soft);border:1px solid #9FE1CB}
+  .ai{background:var(--soft);border:1px solid var(--line)}
+  .why{background:var(--purple-soft);border-left:3px solid var(--purple);border-radius:0 8px 8px 0;padding:11px 15px;margin:14px 0;font-size:13.5px}
+  .why b{color:var(--purple)}
+  .gate{background:var(--warn-soft);border:1px solid #FAC775;border-radius:8px;padding:11px 15px;font-size:13.5px;margin:12px 0}
+  .gate b{color:var(--warn)}
+  .file{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 9px;
+    font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace;margin:3px 5px 3px 0}
+  .file::before{content:"▪ ";color:var(--accent)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-size:12.5px;font-weight:600;position:sticky;top:0}
+  td code{font-size:11.5px}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--code);
+    border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+  .tip{font-size:13px;color:var(--muted);margin:8px 0}
+  .pager{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+  .pager button{font-family:inherit;font-size:13.5px;padding:8px 18px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--fg)}
+  .pager button:hover:not(:disabled){background:var(--soft)}
+  .pager button:disabled{opacity:.35;cursor:default}
+  .pager .pos{color:var(--muted);font-size:13px}
+  .mtx td:first-child{font-weight:600;background:var(--soft);white-space:nowrap}
+  .mtx td code{font-size:11px;display:block;margin-bottom:3px}
+  .none{color:#b9bec7;font-size:12px}
+  @media(max-width:900px){.shell{grid-template-columns:1fr}nav{border-right:none;border-bottom:1px solid var(--line);
+    display:flex;overflow-x:auto;padding:0}nav button{white-space:nowrap;border-left:none;border-bottom:3px solid transparent}
+    nav button.on{border-left:none;border-bottom-color:var(--accent)}main{padding:20px 16px 28px}.mtx{font-size:12px}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>六套 AI 开发工具链 · 逐步对比演练</h1>
+  <p class="lede">同一个项目（<code>weekly-digest</code> 周报聚合工具），六套工具链各走一遍。先看「并排对比」理解差异，再切到各自标签页看每一步的真实输入与产出。</p>
+
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="panel on" data-p="matrix" style="max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px">
+  <div class="card">
+    <b>怎么读这张表：</b>横着看是"同一件事，各家叫什么"；竖着看是"选了一套，你就得按它的顺序走"。
+    <span style="color:var(--muted)">灰字表示该工具链没有独立的这一环（由其他环节合并承担）。</span>
+  </div>
+  <div style="overflow-x:auto">
+  <table class="mtx" id="mtx"></table>
+  </div>
+  <div class="card" style="margin-top:22px">
+    <div class="row">
+      <div><b>三种控制方式</b><br><span style="color:var(--muted)">自动触发（Superpowers）／显式命令（Spec Kit、Matt）／角色接力（BMAD）</span></div>
+      <div><b>两种侵入程度</b><br><span style="color:var(--muted)">零侵入（OpenSpec、Matt）／接管流程（Spec Kit、BMAD、GSD）</span></div>
+      <div><b>两种隔离手段</b><br><span style="color:var(--muted)">worktree 物理隔离（Superpowers）／每任务新上下文（GSD、Matt）</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="fwPanels"></div>
+
+<script>
+var FW = [
+  {
+    id:'matt', tab:'Matt Pocock', stars:'262,498', conf:'ok',
+    confText:'仓库 README 原文核验',
+    install:'npx skills@latest add mattpocock/skills\n然后每个仓库跑一次： /setup-matt-pocock-skills',
+    note:'核心特征是「分层可组合」：user-invoked 的命令只负责编排，model-invoked 的 skill 才是可复用的纪律引擎。明确反对"接管流程"。',
+    steps:[
+      { stage:'准备', title:'初始化（每仓库一次）',
+        you:'/setup-matt-pocock-skills',
+        ai:'AI 问你三件事：\n 1. 任务发到哪个 tracker？GitHub / Linear / 本地 Markdown\n 2. triage 时打什么标签？\n 3. 领域文档放哪？',
+        out:['CONTEXT.md（术语表）','docs/adr/*.md（架构决策记录）'],
+        gate:'没跑这一步，to-tickets / triage / wayfinder 都没有落点。',
+        why:'这一步把"任务发到哪"这类项目级约定一次性确定，后面所有 skill 都读它，不用每次重复。' },
+      { stage:'对齐', title:'拷问：把想法逼成决策',
+        you:'/grill-me\n我想做个工具，把团队几个仓库的提交汇总成周报。',
+        ai:'AI 先列出 4 个顶层决策分支，再从最基础的开始逐个走完。\n一次只问一个，每个问题先给推荐答案：\n\n【Q1】自然周还是滚动 7 天？\n我的建议：自然周，因为周报要对齐同一个"第 38 周"。\n\n遇到谈不出的问题（比如"看板长什么样"）它会主动停下，\n建议你先去跑 /prototype，而不是继续瞎猜。',
+        out:['不落任何文件（grill-me 是无状态的）','换 /grill-with-docs 则写入 CONTEXT.md + ADR'],
+        gate:'所有分支走完、没有"看情况"残留才算结束。正常规模 15–50 问。',
+        why:'relentlessly 定义强度（防止模型觉得够了就停），until we reach a shared understanding 定义出口条件（模型能自己判断结束）。carefully / thoroughly 这类词对模型行为基本无影响。' },
+      { stage:'规格', title:'出规格',
+        you:'/to-spec',
+        ai:'AI 不再追问，只把刚才的对话综合成规格：\n问题陈述 / 用户故事 / 实施决策 / 测试决策 / Out of Scope / 成功标准',
+        out:['spec.md（发布到 tracker）'],
+        gate:'Out of Scope 不能为空。没有"不做什么"的规格等于没有规格。',
+        why:'关键纪律：不要新开会话。拷问刚建立的上下文就是这份规格的原料。' },
+      { stage:'拆票', title:'拆成垂直切片',
+        you:'/to-tickets',
+        ai:'AI 先给你看拆分方案（不直接发布），确认后才发。\n每张票声明阻塞边（Blocked by），并可并行。',
+        out:['曳尾石工单（tracer-bullet tickets）'],
+        gate:'逐张自检：这张票做完之后，能不能独立演示一次？不能就是水平切片，重拆。',
+        why:'垂直切片 = 打通一条最窄的可用路径；水平切片 = 先建表、再写接口、再做页面，结果四张票都"完成"了但用户什么都用不了。' },
+      { stage:'实现', title:'施工 + TDD',
+        you:'/implement',
+        ai:'在事先约定的 seam 处驱动 /tdd：\n🔴 先写必然失败的测试 → 跑，确认是红的\n🟢 写最少代码让它变绿\n🔧 重构（放到 /code-review 阶段做）\n✓ 提交',
+        out:['可运行的垂直切片 + 提交记录'],
+        gate:'只在预定的 seam（公共边界）处测试，不穿透内部实现。',
+        why:'反模式被明令禁止：mock 内部协作者（重构必挂）、同义反复测试（expect(1+2).toBe(3)）、水平切片。' },
+      { stage:'审查', title:'双轴审查',
+        you:'/code-review',
+        ai:'两个并行子代理，上下文不共享：\n· Standards 轴 —— 编码规范 + Fowler 代码异味\n· Spec 轴 —— 是否忠实实现了原始 issue/规格',
+        out:['两份独立结论'],
+        gate:'两轴都有结论才能提交。发现需求偏差要回 spec 改，而不是只改代码。',
+        why:'一个代理同时做两件事会互相稀释：发现"代码漂亮"就放过需求偏差，发现"需求实现了"就放过代码异味。' },
+      { stage:'收尾', title:'架构复盘与交接',
+        you:'/improve-codebase-architecture\n/domain-modeling\n/handoff',
+        ai:'扫描代码库找"深化模块"的机会，产出可视化 HTML 报告（建议每几天跑一次）。\ndomain-modeling 把术语固化进 CONTEXT.md。\nhandoff 把会话压成交接文档给下个 agent。',
+        out:['architecture-survey.html','CONTEXT.md 更新'],
+        gate:'ADR 只在同时满足"不可逆 + 脱离上下文会困惑 + 确实做了取舍"时才写。',
+        why:'它是勘察不是救援——只会把候选找出来给你，不会替你解开一坨泥球。' }
+    ]
+  },
+  {
+    id:'sp', tab:'Superpowers', stars:'286,939', conf:'ok',
+    confText:'仓库 README 原文核验',
+    install:'Claude Code： /plugin install superpowers@claude-plugins-official\n或先注册市场： /plugin marketplace add obra/superpowers-marketplace\nCursor： /add-plugin superpowers    Codex CLI： /plugins 搜 superpowers',
+    note:'七个阶段全部由上下文<strong>自动触发</strong>，你不用记命令。README 原文："The agent checks for relevant skills before any task. Mandatory workflows, not suggestions." 目前 star 数第一，且支持最多的 agent（14 种）。',
+    steps:[
+      { stage:'阶段 1/7', title:'brainstorming',
+        you:'我想实现用户认证。\n（不用敲命令，这句话就够了）',
+        ai:'Skill 自动激活。通过提问细化需求、探索替代方案，\n把设计<strong>分段</strong>呈现给你逐段确认，最后保存设计文档。',
+        out:['设计文档'],
+        gate:'设计没被逐段确认，不会进入下一步。',
+        why:'这是自动挡设计：你说"我想做 X"，brainstorming 接管；说"开始写"，planning 接管。上手门槛是所有工具链里最低的。' },
+      { stage:'阶段 2/7', title:'using-git-worktrees',
+        you:'（自动触发，设计通过后）',
+        ai:'在新分支上创建隔离工作区，跑项目 setup，\n并验证测试基线是干净的（先确保起点没坏）。',
+        out:['独立 worktree + 干净测试基线'],
+        gate:'基线测试不干净就停下，先把环境修好。',
+        why:'先验证基线，避免后面把"本来就坏的东西"误判成自己写坏的。' },
+      { stage:'阶段 3/7', title:'writing-plans',
+        you:'（自动触发）',
+        ai:'把工作拆成 2–5 分钟一个的小任务。\n每个任务带：确切的文件路径 + 完整代码 + 验证步骤。',
+        out:['实现计划（含逐任务验证步骤）'],
+        gate:'任务粒度必须落在 2–5 分钟；带不出确切路径和验证步骤的，说明还没想清楚。',
+        why:'2–5 分钟这个粒度是为了对抗上下文漂移——任务太长，agent 在长会话里会偏离最初计划。' },
+      { stage:'阶段 4/7', title:'subagent-driven-development',
+        you:'（自动触发；另一条路是 executing-plans）',
+        ai:'每个任务派一个<strong>全新子代理</strong>，做两阶段审查：\n ① 先查是否符合设计\n ② 再查代码质量\n\n走 executing-plans 则是分批执行 + 人工检查点。',
+        out:['逐个任务的可审阅提交'],
+        gate:'两阶段审查都过才算任务完成。',
+        why:'全新子代理意味着干净上下文——这是它对抗"上下文腐烂"的主力手段，靠结构而非靠人的自觉。' },
+      { stage:'阶段 5/7', title:'test-driven-development',
+        you:'（实现阶段强制激活）',
+        ai:'RED-GREEN-REFACTOR：\n先写失败的测试 → 亲眼看它失败 → 写最少代码 → 看它通过 → 提交',
+        out:['红绿循环 + 配套测试'],
+        gate:'最硬的一条：<strong>先于测试写下的代码会被删掉。</strong>不是建议，是删除。',
+        why:'这是 Superpowers 最具辨识度的设计。它不等你自觉，直接把纪律写进流程结构里。' },
+      { stage:'阶段 6/7', title:'requesting-code-review',
+        you:'（任务之间自动激活）',
+        ai:'对照计划审查产出，按严重程度报告问题。',
+        out:['按严重度分级的问题清单'],
+        gate:'<strong>Critical 级问题直接阻断推进</strong>，不是记录下来继续走。',
+        why:'把严重度分级和推进权限绑在一起，避免"先记着回头修"——那正是技术债的生成方式。' },
+      { stage:'阶段 7/7', title:'finishing-a-development-branch',
+        you:'（所有任务完成后自动激活）',
+        ai:'验证测试 → 给出四个选项（merge / PR / 保留 / 丢弃）→ 清理 worktree',
+        out:['合并决策 + 清理后的工作区'],
+        gate:'测试没全绿，不给合并选项。',
+        why:'收尾也做成流程，避免工作区越堆越乱、遗留一堆没人管的 worktree。' }
+    ]
+  },
+  {
+    id:'speckit', tab:'Spec Kit', stars:'136,940', conf:'ok',
+    confText:'官方仓库 README 核验',
+    install:'uv tool install specify-cli --from git+https://github.com/github/spec-kit.git\nspecify init my-project --ai claude',
+    note:'GitHub 官方出品，走<strong>显式门禁</strong>路线：不完成上一步就走不到下一步。Copilot 是它的默认集成，也支持 29 种以上的 agent。',
+    steps:[
+      { stage:'第 1 步', title:'/speckit.constitution 立宪法',
+        you:'/speckit.constitution\n制定原则：代码质量、测试标准、性能要求、安全规则',
+        ai:'生成项目宪法，约束后续所有产出。',
+        out:['.specify/memory/constitution.md'],
+        gate:'宪法是后面每一步的判据来源。',
+        why:'门禁哲学是"流程把关"——所有产出都必须符合宪法，防止 AI 自由发挥加需求或换风格。' },
+      { stage:'第 2 步', title:'/speckit.specify 写规格',
+        you:'/speckit.specify\n做一个周报聚合工具，汇总 5 个仓库的提交。\n（只写 what 和 why，不要写技术选型）',
+        ai:'产出结构化规格：用户故事 US-xxx + 功能需求 FR-xxx + 成功标准 SC-xxx',
+        out:['specs/001-weekly-digest/spec.md'],
+        gate:'规格阶段不许出现技术实现细节。',
+        why:'把"做什么/为什么"和"怎么做"彻底分阶段，是这个方法论的核心主张。' },
+      { stage:'第 2.5 步', title:'辅助质量命令（推荐）',
+        you:'/speckit.clarify\n/speckit.analyze\n/speckit.checklist',
+        ai:'clarify 主动挑出规格里的歧义点；\nanalyze 做跨文档一致性检查；\nchecklist 生成质量检查表。',
+        out:['歧义点清单 / 一致性报告 / 检查表'],
+        gate:'进开发前跑一遍，成本最低。',
+        why:'这三条是很多教程会跳过的，但它们是规格和实现之间唯一的一致性防线。' },
+      { stage:'第 3 步', title:'/speckit.plan 定方案',
+        you:'/speckit.plan\nNode 22 + TypeScript ESM，Vitest，zod 校验。不联网上传。',
+        ai:'生成架构决策（ADR）、数据模型、接口契约、本地环境搭建指南。',
+        out:['plan.md','data-model.md','quickstart.md','contracts/'],
+        gate:'每一条架构决策都要写"决策 / 原因 / 被否决的替代方案"。',
+        why:'被否决的方案也要记——否则三个月后有人会重新提一遍，而没人记得为什么当时否了。' },
+      { stage:'第 4 步', title:'/speckit.tasks 拆任务',
+        you:'/speckit.tasks',
+        ai:'从实现方案生成可执行任务清单。',
+        out:['tasks.md'],
+        gate:'任务要能逐条勾选。',
+        why:'tasks.md 是把规格和执行连起来的桥，也是最后验证时的对照物。' },
+      { stage:'第 5 步', title:'/speckit.implement 执行',
+        you:'/speckit.implement',
+        ai:'按任务清单逐条实现。因为方向、方案、任务都提前敲定过，\n这一步 agent 基本是个执行者，不太会自作主张。',
+        out:['代码 + 勾选完的 tasks.md'],
+        gate:'实现必须能追溯到具体的 FR-xxx / SC-xxx。',
+        why:'前面四步的所有投入，都是在为这一步减少"自作主张"的空间。' }
+    ]
+  },
+  {
+    id:'openspec', tab:'OpenSpec', stars:'68,265', conf:'part',
+    confText:'命令前缀有二手来源，目录结构经仓库 commit 间接确认',
+    install:'npm i -g @fission-ai/openspec\nopenspec init\n（也提供 skills 形式： npx skills add Fission-AI/OpenSpec）',
+    note:'<strong>存量项目首选</strong>。核心是 delta（增量）模型：只写"改了哪"，不要求给全量代码补规格。零侵入，不打断团队原有流程。',
+    steps:[
+      { stage:'1 · explore', title:'先把现状看清楚',
+        you:'/opsx:explore',
+        ai:'探查当前代码库与已有规格，明确这次变更的边界。',
+        out:['变更范围判断'],
+        gate:'先确认"改哪"，再动手写提案。',
+        why:'存量项目最大的风险不是写错，而是没搞清楚改动会波及什么。' },
+      { stage:'2 · propose', title:'写增量提案',
+        you:'/opsx:propose\n把提交汇总的时间窗口从 UTC 改成仓库本地时区',
+        ai:'产出 delta 规格，用三种标记组织：\n  ADDED（新增）  MODIFIED（修改）  REMOVED（移除）\n构建顺序：proposal → specs → tasks',
+        out:['openspec/changes/ 下的变更提案'],
+        gate:'只描述差异，不复述整套现有规格。',
+        why:'这是它和 Spec Kit 最大的分野：Spec Kit 要求全量 spec 模型，OpenSpec 只让你写改动的那部分，所以能零成本套进老项目。' },
+      { stage:'3 · apply', title:'按提案实施',
+        you:'/opsx:apply',
+        ai:'按 schema 的 apply.requires 门控执行——前置产物没齐就不会往下走。',
+        out:['代码改动 + openspec/specs/ 更新'],
+        gate:'apply 由 schema 依赖门控，不能跳步。',
+        why:'这是它少数带强制性的地方：平时的"轻"，换来的是只在关键处设卡。' },
+      { stage:'4 · archive', title:'归档，让规范继续生长',
+        you:'/opsx:archive',
+        ai:'把已完成的变更归档，同时把 delta 合并回主规格。',
+        out:['openspec/archive/ 下的归档记录'],
+        gate:'归档后主规格必须与代码现状一致。',
+        why:'这一环让规范随代码渐进生长，而不是每次全量重写——老项目最怕的就是"规格写完就过期"。' },
+      { stage:'目录结构', title:'它在仓库里长什么样',
+        you:'（openspec init 之后自动创建）',
+        ai:'openspec/\n  ├── specs/     当前生效的规格\n  ├── changes/   进行中的变更提案\n  └── archive/   已归档的历史变更\n\n另有仓库根的 config.yaml（取代旧的 project.md）与 AGENTS.md。',
+        out:['openspec/specs','openspec/changes','openspec/archive'],
+        gate:'卸载代价极低：删掉 openspec/ 目录即可。',
+        why:'零侵入的另一面就是好撤离——评估一个工具时，"怎么退出"往往比"怎么进入"更值得先问。' }
+    ]
+  },
+  {
+    id:'bmad', tab:'BMAD', stars:'53,030', conf:'part',
+    confText:'阶段与角色名来自多篇二手横评，未逐条对官方仓库核验',
+    install:'npx bmad-method install',
+    note:'<strong>角色驱动</strong>：模拟一支敏捷团队，每个阶段由一个专职 agent 把关，前一阶段不过关就进不了下一阶段。适合大型产品从 0 到 1、需要审计留痕的场景。',
+    steps:[
+      { stage:'Phase 1', title:'Analysis · 分析师',
+        you:'（由 bmad-analyst 角色主导）',
+        ai:'梳理业务背景、市场与用户，产出分析文档。',
+        out:['分析文档'],
+        gate:'没有明确问题定义不进入规划。',
+        why:'它的门禁哲学是"角色把关"，而不是 Spec Kit 的"流程把关"——是人（agent 角色）来判断能不能过，不是靠命令顺序。' },
+      { stage:'Phase 2', title:'Planning · PM + 架构师',
+        you:'（bmad-pm 主导，产出 PRD）',
+        ai:'编写 PRD（产品需求文档），经质量评分。',
+        out:['PRD'],
+        gate:'<strong>PRD 评分 ≥ 90 分才放行</strong>，否则打回重写。',
+        why:'把"质量够不够"变成可量化的分数门槛，这是它区别于其他框架最明显的一处。' },
+      { stage:'Phase 3', title:'Solutioning · 架构设计',
+        you:'（bmad-architect 主导）',
+        ai:'产出架构文档与 ADR（架构决策记录）。',
+        out:['Architecture 文档','docs/adr/*.md'],
+        gate:'<strong>Architecture 评分 ≥ 90 分才放行。</strong>',
+        why:'两处 90 分门禁是它的核心特征，也是它成本高的原因——每次都要跑完整的评分流程。' },
+      { stage:'Phase 4', title:'Implementation · SM / Dev / QA',
+        you:'（bmad-sm 拆 Story → bmad-dev 实现 → bmad-qa 验证）',
+        ai:'把架构拆成 Epic → Story，逐个实现并由 QA 独立验证。',
+        out:['Story 实现 + QA 报告'],
+        gate:'QA 环节独立于开发环节，不由写代码的同一角色自我验收。',
+        why:'角色分工的价值在于"关卡由不同角色把守"——自己验收自己，等于没有验收。' },
+      { stage:'可选', title:'Quick Flow 模式',
+        you:'（小改动时切换）',
+        ai:'跳过完整的四阶段流程，走精简路径。',
+        out:['精简流程产物'],
+        gate:'只适合确实简单的改动。',
+        why:'任何重型框架都需要一个"逃逸舱口"，否则团队会为了绕开流程而彻底不用它。' }
+    ]
+  },
+  {
+    id:'gsd', tab:'GSD', stars:'—', conf:'part',
+    confText:'阶段划分来自二手横评，仓库信息未核实',
+    install:'npx get-shit-done-cc@latest',
+    note:'核心命题是<strong>上下文腐烂</strong>：随着上下文窗口被填满，AI 输出质量会下降。解法是每个任务都在全新的上下文里执行。硬依赖 Claude Code。',
+    steps:[
+      { stage:'1', title:'discuss · 讨论阶段',
+        you:'/gsd-discuss-phase（或 new-project 开始新项目）',
+        ai:'讨论并生成阶段上下文文档。',
+        out:['CONTEXT.md'],
+        gate:'上下文没写清不进规划。',
+        why:'它把"上下文"本身当成一等公民来管理，而不是指望模型自己记住。' },
+      { stage:'2', title:'plan · 计划（带阻塞式门禁）',
+        you:'/gsd-plan-phase',
+        ai:'先生成研究文档，再出计划。计划用 XML 格式，每个计划 2–3 个任务，\n每个任务刚好一个上下文窗口能装下，并带验收标准。',
+        out:['RESEARCH.md','PLAN.md（XML 格式）','STATE.md'],
+        gate:'<strong>阻塞式研究门禁 + 决策覆盖度门禁</strong>——没有研究或决策没覆盖全，不允许进执行。',
+        why:'它的门禁强度是几套工具里最高的。代价是流程重、XML 计划格式有学习成本。' },
+      { stage:'3', title:'execute · 执行（波次并行）',
+        you:'/gsd-execute-phase',
+        ai:'按依赖分组，分波次并行执行。<strong>每个 executor 从一个干净的 200k 上下文开始</strong>，\n完成后做原子提交。另有一个 Verifier 负责写验证文档。',
+        out:['VERIFICATION.md','逐任务原子提交'],
+        gate:'每个 executor 必须从干净上下文起步，不许复用。',
+        why:'这是它和 Superpowers 最本质的差别：Superpowers 用 worktree 做物理隔离，GSD 用"每任务新窗口"做上下文隔离。' },
+      { stage:'4', title:'verify · 验证',
+        you:'/gsd-verify-work',
+        ai:'产出 UAT（用户验收测试）文档；可选的 UI 复审产出 UI 复审报告。',
+        out:['UAT.md','UI-REVIEW.md（可选）'],
+        gate:'验证的是"代码和计划一致"，不只是"代码能跑"。',
+        why:'把验收标准从"能不能运行"提高到"和计划是否一致"，这是它验证层的核心主张。' },
+      { stage:'5', title:'ship · 交付',
+        you:'（创建 PR）',
+        ai:'创建 PR，归档当前阶段，进入下一轮。',
+        out:['PR'],
+        gate:'归档后才能开始下一阶段。',
+        why:'阶段归档让长项目里的上下文能持续被重置，而不是一路累积到崩。' }
+    ]
+  }
+];
+
+var MATRIX = {
+  cols:FW.map(function(f){ return f.tab; }),
+  rows:[
+    { stage:'初始化 / 宪法', cells:[
+      ['/setup-matt-pocock-skills','CLAUDE.md'],
+      ['（自动）读 CLAUDE.md','AGENTS.md'],
+      ['/speckit.constitution','constitution.md'],
+      ['openspec init'],
+      ['npx bmad-method install'],
+      ['npx get-shit-done-cc@latest']
+    ]},
+    { stage:'需求对齐', cells:[
+      ['/grill-me','/grill-with-docs'],
+      ['brainstorming','（自动触发）'],
+      ['/speckit.specify','（同一环）'],
+      ['/opsx:explore'],
+      ['Phase 1 Analysis'],
+      ['discuss-phase']
+    ]},
+    { stage:'规格落地', cells:[
+      ['/to-spec','→ issue tracker'],
+      ['（brainstorming 产出设计文档）'],
+      ['spec.md','US / FR / SC 编号'],
+      ['/opsx:propose','ADDED/MODIFIED/REMOVED'],
+      ['Phase 2 PRD','门禁 ≥ 90 分'],
+      ['RESEARCH.md → PLAN.md','XML 格式']
+    ]},
+    { stage:'方案/架构', cells:[
+      ['（含在 spec 的实施决策里）'],
+      ['（含在 writing-plans）'],
+      ['/speckit.plan','plan.md + ADR + contracts/'],
+      ['（delta 里带）'],
+      ['Phase 3 Architecture','门禁 ≥ 90 分'],
+      ['plan 阶段含阻塞式研究门禁']
+    ]},
+    { stage:'拆任务', cells:[
+      ['/to-tickets','曳尾石 · 垂直切片'],
+      ['writing-plans','2–5 分钟/任务'],
+      ['/speckit.tasks','tasks.md'],
+      ['/opsx:apply','schema 依赖门控'],
+      ['Phase 4 Epic→Story'],
+      ['PLAN.md 内 2–3 任务/计划']
+    ]},
+    { stage:'隔离方式', cells:[
+      ['每票开新上下文'],
+      ['using-git-worktrees','物理隔离'],
+      ['（无专门机制）'],
+      ['（无专门机制）'],
+      ['角色切换天然隔离'],
+      ['每 executor 干净 200k 上下文']
+    ]},
+    { stage:'实现', cells:[
+      ['/implement'],
+      ['subagent-driven-development','每任务新子代理'],
+      ['/speckit.implement'],
+      ['/opsx:apply'],
+      ['bmad-dev'],
+      ['execute-phase','波次并行 + Verifier']
+    ]},
+    { stage:'测试', cells:[
+      ['/tdd（预先约定 seam）'],
+      ['test-driven-development','先测后码，硬门禁'],
+      ['（靠宪法约束）'],
+      ['（靠宪法约束）'],
+      ['（靠 PRD/Arch 文档约束）'],
+      ['（靠门禁与 Verifier）']
+    ]},
+    { stage:'审查', cells:[
+      ['/code-review','双轴并行子代理'],
+      ['requesting-code-review','Critical 阻断推进'],
+      ['（靠 analyze/checklist）'],
+      ['（无专门机制）'],
+      ['bmad-qa 独立验证'],
+      ['跨 AI reviewer 通道']
+    ]},
+    { stage:'完成前验证', cells:[
+      ['每条 SC 一条真跑的命令'],
+      ['verification-before-completion'],
+      ['（回溯 FR/SC）'],
+      ['（回到 specs 对齐）'],
+      ['QA 独立验收'],
+      ['/gsd-verify-work','UAT.md']
+    ]},
+    { stage:'收尾/交付', cells:[
+      ['/improve-codebase-architecture','/domain-modeling','/handoff'],
+      ['finishing-a-development-branch','merge/PR/保留/丢弃'],
+      ['（无专门机制）'],
+      ['/opsx:archive','规范渐进生长'],
+      ['（无专门机制）'],
+      ['ship','归档阶段 + PR']
+    ]},
+    { stage:'额外专长', cells:[
+      ['/wayfinder 超大工程','/diagnosing-bugs','/research','/wizard'],
+      ['systematic-debugging','dispatching-parallel-agents','writing-skills'],
+      ['Jira/Linear 同步扩展'],
+      ['存量项目零侵入'],
+      ['Quick Flow 精简路径'],
+      ['跨模型 reviewer 通道']
+    ]}
+  ]
+};
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+var tabsEl = document.getElementById('tabs');
+var panelsEl = document.getElementById('fwPanels');
+
+function buildTabs(){
+  var h = '<button data-t="matrix" class="on">并排对比</button>';
+  FW.forEach(function(f){
+    h += '<button data-t="' + f.id + '">' + esc(f.tab) + '<span class="st">' + esc(f.stars) + '</span></button>';
+  });
+  tabsEl.innerHTML = h;
+  tabsEl.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.dataset.t); });
+  });
+}
+
+function buildMatrix(){
+  var h = '<thead><tr><th>流程环节</th>';
+  MATRIX.cols.forEach(function(c){ h += '<th>' + esc(c) + '</th>'; });
+  h += '</tr></thead><tbody>';
+  MATRIX.rows.forEach(function(r){
+    h += '<tr><td>' + esc(r.stage) + '</td>';
+    r.cells.forEach(function(cell){
+      h += '<td>';
+      if(cell.length){
+        cell.forEach(function(li){ h += '<code>' + esc(li) + '</code>'; });
+      } else { h += '<span class="none">—</span>'; }
+      h += '</td>';
+    });
+    h += '</tr>';
+  });
+  h += '</tbody>';
+  document.getElementById('mtx').innerHTML = h;
+}
+
+function buildPanels(){
+  var h = '';
+  FW.forEach(function(f){
+    h += '<div class="panel" data-p="' + f.id + '" style="max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px">';
+    h += '<div class="card">';
+    h += '<div style="margin-bottom:10px"><b style="font-size:16px">' + esc(f.tab) + '</b>';
+    h += '<span class="badge ' + (f.conf === 'ok' ? 'b-ok' : 'b-part') + '">核验：' + esc(f.confText) + '</span></div>';
+    h += '<div class="row">';
+    h += '<div style="flex:1;min-width:280px"><b>安装</b><pre style="margin-top:6px">' + esc(f.install) + '</pre></div>';
+    h += '<div style="flex:1;min-width:280px"><b>一句话定位</b><p class="tip" style="margin-top:6px">' + f.note + '</p></div>';
+    h += '</div></div>';
+
+    h += '<div class="shell"><nav>';
+    f.steps.forEach(function(s, i){
+      h += '<button data-f="' + f.id + '" data-i="' + i + '"' + (i === 0 ? ' class="on"' : '') + '>';
+      h += '<span class="n">' + (i + 1) + '</span>' + esc(s.title) + '</button>';
+    });
+    h += '</nav><main>';
+
+    f.steps.forEach(function(s, i){
+      h += '<section class="step' + (i === 0 ? ' on' : '') + '" data-f="' + f.id + '" data-s="' + i + '">';
+      h += '<span class="stage">' + esc(s.stage) + '</span>';
+      h += '<h2>' + esc(s.title) + '</h2>';
+      h += '<div class="lbl">你输入什么</div><div class="bub you">' + esc(s.you) + '</div>';
+      h += '<div class="lbl">会发生什么</div><div class="bub ai">' + s.ai + '</div>';
+      h += '<div class="lbl">产出</div><div>' + s.out.map(function(o){ return '<span class="file">' + esc(o) + '</span>'; }).join('') + '</div>';
+      h += '<div class="gate"><b>门禁：</b>' + s.gate + '</div>';
+      if(s.why){ h += '<div class="why"><b>为什么这样设计：</b>' + s.why + '</div>'; }
+      h += '<div class="pager"><button data-nav="prev">← 上一步</button>';
+      h += '<span class="pos">' + (i + 1) + ' / ' + f.steps.length + '</span>';
+      h += '<button data-nav="next">下一步 →</button></div>';
+      h += '</section>';
+    });
+
+    h += '</main></div></div>';
+  });
+  panelsEl.innerHTML = h;
+}
+
+function showTab(id){
+  tabsEl.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on', b.dataset.t === id); });
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('on', p.dataset.p === id); });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setupNav(){
+  FW.forEach(function(f){
+    var navBtns = document.querySelectorAll('nav button[data-f="' + f.id + '"]');
+    var steps = document.querySelectorAll('section.step[data-f="' + f.id + '"]');
+    function go(i){
+      if(i < 0 || i >= steps.length) return;
+      steps.forEach(function(s, k){ s.classList.toggle('on', k === i); });
+      navBtns.forEach(function(b, k){ b.classList.toggle('on', k === i); });
+    }
+    navBtns.forEach(function(b){
+      b.addEventListener('click', function(){ go(parseInt(b.dataset.i, 10)); });
+    });
+    steps.forEach(function(sec, i){
+      var pv = sec.querySelector('[data-nav="prev"]');
+      var nx = sec.querySelector('[data-nav="next"]');
+      if(pv) pv.disabled = (i === 0);
+      if(nx) nx.disabled = (i === steps.length - 1);
+      if(pv) pv.addEventListener('click', function(){ go(i - 1); });
+      if(nx) nx.addEventListener('click', function(){ go(i + 1); });
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    var active = document.querySelector('.panel.on');
+    if(!active || active.dataset.p === 'matrix') return;
+    var fid = active.dataset.p;
+    var steps = Array.prototype.slice.call(document.querySelectorAll('section.step[data-f="' + fid + '"]'));
+    var cur = steps.findIndex(function(s){ return s.classList.contains('on'); });
+    var navs = document.querySelectorAll('nav button[data-f="' + fid + '"]');
+    function go(i){
+      if(i < 0 || i >= steps.length) return;
+      steps.forEach(function(s, k){ s.classList.toggle('on', k === i); });
+      navs.forEach(function(b, k){ b.classList.toggle('on', k === i); });
+    }
+    if(e.key === 'ArrowLeft')  go(cur - 1);
+    if(e.key === 'ArrowRight') go(cur + 1);
+  });
+}
+
+buildTabs();
+buildMatrix();
+buildPanels();
+setupNav();
+</script>
+</body>
+</html>
